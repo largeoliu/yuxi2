@@ -157,7 +157,7 @@ nav .on:after {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: url("/avatar.webp") left center/200% 100%;
+  background: url("../public/avatar.webp?inline") left center/200% 100%;
 }
 .teacher {
   background-position: right center;
@@ -228,7 +228,7 @@ b {
   min-height: 266px;
 }
 .art {
-  background: url("/bird.webp") right center/100% 100% no-repeat;
+  background: url("../public/bird.webp?inline") right center/100% 100% no-repeat;
   position: absolute;
   inset: 0 0 0 auto;
   width: 56%;
@@ -495,11 +495,6 @@ dialog p {
 }
 .person {
   padding-bottom: 26px;
-}
-iframe {
-  width: 100%;
-  height: 75vh;
-  border: 1px solid var(--line);
 }
 dialog {
   margin: auto;
@@ -875,7 +870,7 @@ textarea,
 }
 @font-face {
   font-family: Yuxi;
-  src: url("/sc.woff2") format("woff2");
+  src: url("../public/sc.woff2?inline") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+3000-9FFF, U+FF00-FFEF;
