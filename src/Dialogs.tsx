@@ -21,6 +21,7 @@ import {
   Order,
 } from "./Business";
 import { Booking, Ledger } from "./Courses";
+import { DayAgenda } from "./Calendar";
 import { TaskList } from "./Dashboard";
 import { Question, FileCard, SchoolCard } from "./Records";
 import { Follow, Transfer, NewTask, TaskDetail } from "./Tasks";
@@ -376,6 +377,7 @@ export function Dialogs({ depth }: { depth: number }) {
   const job = jobs.find((t) => t.id === id);
   const p = lookup(d, id);
   const names: Partial<Record<KindView, string>> = {
+    日程: id ? id + " · 当日安排" : "日期待定",
     角色: "切换演示身份",
     任务: job ? jobTitle(job) : "事项详情",
     提醒: "发送提醒",
@@ -406,6 +408,8 @@ export function Dialogs({ depth }: { depth: number }) {
   };
   function render() {
     switch (kind) {
+      case "日程":
+        return <DayAgenda day={id} category={arg} />;
       case "角色":
         return <Personae />;
       case "模拟时间":

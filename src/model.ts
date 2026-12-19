@@ -461,7 +461,17 @@ export function conflict(
   room = "线上",
   teacher = "王老师",
 ) {
-  return d.jobs.find(
+  return slotConflict(d.jobs, [sid], slot, except, room, teacher);
+}
+export function slotConflict(
+  jobs: Job[],
+  students: string[],
+  slot: string,
+  except: string,
+  room: string,
+  teacher: string,
+) {
+  return jobs.find(
     (t) =>
       t.id !== except &&
       t.stage !== "已取消" &&
@@ -469,7 +479,7 @@ export function conflict(
         (c) =>
           c?.slot === slot &&
           (c.teacher === teacher ||
-            applies(t, sid) ||
+            students.some((id) => applies(t, id)) ||
             (room !== "线上" && c.room === room)),
       ),
   );

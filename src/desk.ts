@@ -12,6 +12,9 @@ import {
 } from "./model";
 export type Page =
   | "工作台"
+  | "我的待办"
+  | "整体看板"
+  | "日历视图"
   | "我的学生"
   | "跟进记录"
   | "全部操作"
@@ -29,6 +32,7 @@ export type Page =
   | "会议督办";
 export type KindView =
   | "角色"
+  | "日程"
   | "个人中心"
   | "重置演示"
   | "消息"

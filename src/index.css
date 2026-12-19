@@ -227,17 +227,9 @@ b {
   align-items: center;
   min-height: 266px;
 }
-.art {
-  background: url("../public/bird.webp?inline") right center/100% 100% no-repeat;
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 56%;
-  mask-image: linear-gradient(90deg, transparent, #000 22%);
-}
 .copy {
   position: relative;
-  padding: 30px 34px;
-  width: 65%;
+  min-width: 0;
 }
 .meta {
   gap: 7px;
@@ -648,15 +640,6 @@ textarea,
   .profile svg {
     display: none;
   }
-  .copy {
-    padding: 23px;
-    width: 67%;
-  }
-  .art {
-    width: 54%;
-    background-size: cover;
-    background-position: 46% center;
-  }
   .columns {
     gap: 18px;
   }
@@ -720,9 +703,6 @@ textarea,
   .hero {
     min-height: 250px;
   }
-  .art {
-    background-size: 100% 100%;
-  }
   .stack {
     gap: 18px;
   }
@@ -775,17 +755,6 @@ textarea,
   .hero {
     min-height: 212px;
   }
-  .copy {
-    padding: 20px 17px;
-    width: 76%;
-  }
-  .art {
-    background-size: 100% auto;
-    background-position: right center;
-    width: 66%;
-    right: -10%;
-    mask-image: linear-gradient(90deg, transparent, #000 32%);
-  }
   .hero h2 {
     font-size: 22px;
     margin: 12px 0 5px;
@@ -793,7 +762,6 @@ textarea,
   }
   .hero p {
     font-size: 13px;
-    width: 74%;
     margin-bottom: 16px;
   }
   .meta,

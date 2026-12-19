@@ -231,18 +231,20 @@ export function Intake({ t }: { t?: Job }) {
     </>
   );
 }
-function ChangeDeadline({ t }: { t: Job }) {
-  const { d, save, r, open } = useDesk();
-  const { by } = useAction(t);
-  const [why, T] = useState("");
-  const target = t.proposed!;
-  const list = d.people.filter(
+export const deadlineImpact = (people: Person[]) =>
+  people.filter(
     (p) =>
       p.active &&
       p.schools.some(
         (a) => a.name === "东京大学" && current(a) && !a.steps["网上提交"],
       ),
   );
+function ChangeDeadline({ t }: { t: Job }) {
+  const { d, save, r, open } = useDesk();
+  const { by } = useAction(t);
+  const [why, T] = useState("");
+  const target = t.proposed!;
+  const list = deadlineImpact(d.people);
   const apply = (accept: boolean) =>
     save(accept ? "已更新截止并通知经办人" : "已保留原依据，等待复核", (s) => {
       const j = taskBy(s, t.id);

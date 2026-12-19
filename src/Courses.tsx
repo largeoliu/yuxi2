@@ -184,7 +184,8 @@ export function Booking() {
       (cls ? "经济学基础班" : view.arg === "面试" ? subjects[1] : subjects[0]),
   );
   const [date, D] = useState(
-    old?.course?.slot.slice(0, 10) || addDays(d.day, 3),
+    old?.course?.slot.slice(0, 10) ||
+      (/^\d{4}-\d\d-\d\d$/.test(view.arg) ? view.arg : addDays(d.day, 3)),
   );
   const [room, R] = useState(old?.course?.room || "线上");
   const [hour, F] = useState(""),

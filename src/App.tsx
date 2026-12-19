@@ -9,7 +9,7 @@ import {
   X,
   CheckCircle2,
 } from "lucide-react";
-import { Dashboard, pages, menuIcons } from "./Dashboard";
+import { Dashboard, pages, menuIcons, isHome } from "./Dashboard";
 import { Dialogs, unread, visibleMessages } from "./Dialogs";
 import { SmartSearch } from "./Search";
 import {
@@ -35,6 +35,7 @@ import {
   type View,
 } from "./ui";
 import "./workspace.css";
+import "./overview.css";
 
 const key = "yuxi-demo-v2";
 export default function App() {
@@ -189,11 +190,12 @@ export default function App() {
           <nav>
             {pages[r].map((p) => {
               const Icon = menuIcons[p] || BriefcaseBusiness;
+              const active = p === page || (p === pages[r][0] && isHome(r, page));
               return (
                 <button
                   key={p}
-                  className={p === page ? "on" : ""}
-                  aria-current={p === page ? "page" : undefined}
+                  className={active ? "on" : ""}
+                  aria-current={active ? "page" : undefined}
                   onClick={() => nav(p)}
                 >
                   <Icon size={19} />

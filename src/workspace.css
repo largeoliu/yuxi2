@@ -410,6 +410,8 @@ dialog .heading:not(.dialog-head) {
   }
   .staff nav button {
     font-size: 13px;
+    width: auto;
+    flex: 1;
   }
   .staff .bar {
     gap: 13px;
@@ -495,16 +497,8 @@ dialog .heading:not(.dialog-head) {
     font-size: 21px;
     max-width: 97%;
   }
-  .hero .copy {
-    width: 74%;
-  }
   .hero .copy p {
-    width: 92%;
     font-size: 14px;
-  }
-  .hero .art {
-    opacity: 0.9;
-    mask-image: linear-gradient(90deg, transparent 12%, #000 60%);
   }
   .hero .primary {
     font-size: 14px;
@@ -587,12 +581,6 @@ dialog .heading:not(.dialog-head) {
   }
   .staff .switch svg {
     display: none;
-  }
-  .hero .art {
-    right: -16%;
-  }
-  .hero .copy {
-    width: 80%;
   }
   .row .tile {
     width: 32px;

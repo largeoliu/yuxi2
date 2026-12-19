@@ -1,11 +1,9 @@
 import { useState } from "react";
 import {
   CalendarDays,
-  Flag,
-  ArrowRight,
-  Clock3,
+  ListChecks,
+  PanelsTopLeft,
   CircleHelp,
-  CheckCircle2,
   ClipboardCheck,
   UserRoundPlus,
   LayoutGrid,
@@ -28,14 +26,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  actorName,
+  addDays,
   canRoster,
   current,
   dateText,
   dayName,
   done,
   has,
-  lookup,
   roles,
   waiting,
   type Role,
@@ -46,20 +43,21 @@ import {
   Tasks,
   Row,
   useDesk,
-  taskLabel,
-  description,
-  verb,
   type Page,
 } from "./ui";
-import { Roster, Schools, ContactCard, StudentArea } from "./Records";
+import { Board } from "./Board";
+import { Calendar } from "./Calendar";
+import { Priority } from "./Priority";
+import { teacherPending } from "./overview";
+import { Roster, ContactCard, StudentArea } from "./Records";
 import { Schedule } from "./Courses";
 
 export const pages: Record<Role, Page[]> = {
   student: ["我的任务", "我的院校", "我的课程", "我的材料"],
   head: ["工作台", "我的学生", "跟进记录", "全部操作"],
-  senior: ["工作台", "我的学生", "我的课表", "全部操作"],
+  senior: ["工作台", "我的学生", "全部操作"],
   supervisor: ["工作台", "学生名单", "会议督办", "全部操作"],
-  dual: ["工作台", "学生名单", "我的课表", "全部操作"],
+  dual: ["工作台", "学生名单", "全部操作"],
   consult: ["工作台", "我的学生", "签约交接", "全部操作"],
   admin: ["工作台", "学生名单", "机构管理", "全部操作"],
   teacher: ["工作台", "我的课表", "我的任务", "全部操作"],
@@ -151,7 +149,7 @@ function useTools() {
       ["权益与订单", BriefcaseBusiness, () => open("变更")],
     );
   if (has(r, "admin", "supervisor"))
-    items.push(["风险与统计", AlertCircle, () => open("名单", "", "已逾期")]);
+    items.push(["整体看板", AlertCircle, () => nav("整体看板"), "核对任务风险、逐校进度与课时"]);
   if (r === "teacher")
     items.push(
       ["我的课次", CalendarCheck, () => nav("我的课表")],
@@ -235,8 +233,8 @@ function Stats() {
     <section className="panel">
       <Heading
         title="申请进度"
-        action="查看名单"
-        click={() => nav("学生名单")}
+        action="整体看板"
+        click={() => nav("整体看板")}
       />
       <div className="stats">
         {[
@@ -283,7 +281,7 @@ export function TaskList({
     groups["等回复"] = all.filter((t) => !!t.follow && !has(r, t.actor));
     groups["承诺未完成"] = all.filter((t) => !!t.promise);
     groups["已逾期"] = all.filter((t) => t.due && t.due < d.day);
-    groups["老师未反馈"] = all.filter((t) => t.actor === "teacher");
+    groups["老师未反馈"] = all.filter(teacherPending);
     groups["未确认报考"] = all.filter((t) => t.kind === "报考意向");
   }
   if (r === "teacher") groups["材料"] = jobs.filter((t) => !t.course);
@@ -337,142 +335,81 @@ export function TaskList({
     content
   );
 }
+type WorkspaceView = "我的待办" | "整体看板" | "日历视图";
+const viewIcons = {
+  我的待办: ListChecks,
+  整体看板: PanelsTopLeft,
+  日历视图: CalendarDays,
+} as const;
+export function workspaceViews(r: Role): WorkspaceView[] {
+  if (r === "student") return ["我的待办"];
+  if (r === "senior") return ["我的待办", "日历视图"];
+  if (r === "dual") return ["我的待办", "整体看板", "日历视图"];
+  if (has(r, "admin", "supervisor")) return ["我的待办", "整体看板"];
+  return ["我的待办"];
+}
+const defaultView = (r: Role): WorkspaceView =>
+  r === "senior"
+    ? "日历视图"
+    : has(r, "admin", "supervisor")
+      ? "整体看板"
+      : "我的待办";
+export const isHome = (r: Role, page: Page) =>
+  page === pages[r][0] || workspaceViews(r).includes(page as WorkspaceView);
+
 function Home() {
-  const { r, d, name, open, nav, queue, sid, jobs } = useDesk();
-  const student = r === "student",
-    first = queue[0];
+  const { r, d, name, open, nav, queue, jobs, page } = useDesk();
+  const student = r === "student";
+  const mode = page !== pages[r][0] ? (page as WorkspaceView) : defaultView(r);
   const track = jobs.filter((t) => waiting(t, r) && t.follow!.on > d.day);
-  const p = lookup(d, sid);
-  const date = d.day.slice(0, 4) + "年" + dateText(d.day);
-  const handoff = first && waiting(first, r);
-  const act =
-    first &&
-    (handoff && first.promise
-      ? "安排跟进"
-      : handoff
-        ? "提醒" + actorName(d, first.actor, first.sid)
-        : verb(first, r));
-  const status = first?.suspended
-    ? "已暂停"
-    : first?.due && first.due < d.day
-      ? "已逾期"
-      : handoff
-        ? "今日跟进"
-        : first?.due
-          ? dateText(first.due) + (first.course ? "" : "前")
-          : "待排期";
+  const title = mode === "我的待办" ? "你好，" + name :
+    student ? mode === "整体看板" ? "我的申请" : "我的日历" :
+    roles[r][0] + "工作台";
   return (
     <>
-      <div className="welcome">
+      <div className="welcome workspace-heading">
         <div>
           <h1>
-            你好，{name}{" "}
-            <img
-              src={new URL("../public/wave.png", import.meta.url).href}
-              alt=""
-              className="inline-block w-[1.1em] align-text-bottom"
-            />
-          </h1>
-          <p>
-            {queue.length ? (
-              <>
-                今天有 <b>{queue.length}</b> 件事等你处理，先从这一件开始吧
-              </>
-            ) : track.length ? (
-              "暂时没有要办的事，还有 " + track.length + " 件在等回复。"
-            ) : (
-              "今天的待办都处理完了，辛苦啦！"
+            {title}
+            {student && mode === "我的待办" && (
+              <img src={new URL("../public/wave.png", import.meta.url).href}
+                alt="" className="inline-block w-[1.1em] align-text-bottom" />
             )}
-          </p>
-        </div>
-        {student ? (
-          <button className="guide-link" onClick={() => open("帮助")}>
-            <CircleHelp size={16} />
-            体验指引
+          </h1>
+          <button className="date" onClick={() => open("模拟时间")} title="调整演示日期">
+            <CalendarDays size={16} />
+            {d.day.slice(0, 4)}年{dateText(d.day)} <span>{dayName(d.day)}</span>
           </button>
-        ) : (
-          <button className="role-name" onClick={() => open("角色")}>
-            {roles[r][0]}
+        </div>
+        {student && (
+          <button className="guide-link" onClick={() => open("帮助")}>
+            <CircleHelp size={16} />体验指引
           </button>
         )}
-        <button className="date" onClick={() => open("模拟时间")}>
-          <CalendarDays size={18} />
-          {date} <span>{dayName(d.day)}</span>
-        </button>
+        {workspaceViews(r).length > 1 && (
+          <div className="segments workspace-views" aria-label="切换工作台视图">
+            {workspaceViews(r).map((view) => {
+              const Icon = viewIcons[view];
+              return (
+                <button key={view} aria-pressed={view === mode} onClick={() => nav(view)}>
+                  <Icon size={17} />
+                  {view}
+                  {view === "我的待办" && <span>{queue.length}</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
+      {mode !== "我的待办" ? (
+        <>
+          {!student && <Priority compact />}
+          {mode === "整体看板" ? <Board /> : <Calendar key={d.day} />}
+        </>
+      ) : (
       <div className="columns">
         <div className="stack">
-          <section className="hero">
-            <div className="art" />
-            <div className="copy">
-              {first ? (
-                <>
-                  <div className="meta">
-                    <span>
-                      <Flag size={14} fill="currentColor" />
-                      优先处理
-                    </span>
-                    <em />
-                    <Clock3 size={16} />
-                    {status}
-                  </div>
-                  <h2>{taskLabel(d, first, r)}</h2>
-                  <p>
-                    {r === "dual" ? roles[first.actor][0] + " · " : ""}
-                    {description(d, first, r)}
-                  </p>
-                  <div className="actions">
-                    <button
-                      className="primary"
-                      onClick={() =>
-                        open(
-                          handoff ? (first.promise ? "进度" : "提醒") : "任务",
-                          first.id,
-                        )
-                      }
-                    >
-                      {act}
-                      <ArrowRight size={19} />
-                    </button>
-                    {student ? (
-                      <button
-                        className="help"
-                        onClick={() => open("帮助", first.id)}
-                      >
-                        <CircleHelp size={17} />
-                        怎么做？
-                      </button>
-                    ) : handoff ? (
-                      <button
-                        className="help"
-                        onClick={() => open("任务", first.id)}
-                      >
-                        查看上次联系
-                      </button>
-                    ) : null}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 />
-                  <h2>待办已处理</h2>
-                  <p>
-                    {track.length
-                      ? "约定的日期到了，会提醒你再次跟进。"
-                      : "可以在这里查看之前的处理记录。"}
-                  </p>
-                  <button
-                    className="primary"
-                    onClick={() =>
-                      track.length ? open("名单", "", "等回复") : open("记录")
-                    }
-                  >
-                    {track.length ? "查看等回复" : "查看记录"}
-                  </button>
-                </>
-              )}
-            </div>
-          </section>
+          <Priority />
           <section className="panel list">
             <Heading
               title="接下来"
@@ -497,14 +434,6 @@ function Home() {
         <div className="stack side">
           {student ? (
             <>
-              <section className="panel schools">
-                <Heading
-                  title="我的院校"
-                  action="查看全部"
-                  click={() => nav("我的院校")}
-                />
-                <Schools p={p} />
-              </section>
               <ContactCard />
             </>
           ) : (
@@ -517,22 +446,23 @@ function Home() {
                   <Heading
                     title={
                       r === "senior"
-                        ? "本周课表"
+                        ? "未来 7 天课程"
                         : r === "consult"
                           ? "签约交接"
                           : "负责学生"
                     }
                     action="查看全部"
-                    click={() => nav(r === "senior" ? "我的课表" : "我的学生")}
+                    click={() => nav(r === "senior" ? "日历视图" : "我的学生")}
                   />
                   {r === "senior" ? (
                     <Tasks
                       list={jobs
-                        .filter((j) => j.course && !done(j))
+                        .filter((j) => j.course && !done(j) &&
+                          j.course.slot >= d.day && j.course.slot < addDays(d.day, 7))
                         .sort((a, b) =>
                           a.course!.slot.localeCompare(b.course!.slot),
                         )
-                        .slice(0, 2)}
+                      }
                     />
                   ) : (
                     <ShortList />
@@ -551,6 +481,7 @@ function Home() {
           )}
         </div>
       </div>
+      )}
     </>
   );
 }
@@ -637,7 +568,7 @@ function AdminPanel() {
 }
 export function Dashboard() {
   const { page, r } = useDesk();
-  if (page === pages[r][0]) return <Home />;
+  if (isHome(r, page)) return <Home />;
   return (
     <>
       <div className="welcome">
