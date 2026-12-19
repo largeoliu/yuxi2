@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><style id="qw-theme">:root {
+  --contextual-navbar-foreground-color: #000000 !important;
+  --connection-foreground-color: #FFFFFF !important;
+  --automation-foreground-color: #FFFFFF !important;
+  --global-navbar-background-color: #F3F3F7 !important;
+  --accent-foreground-color: #FFFFFF !important;
+  --primary-foreground-color: #000000 !important;
+  --measure-foreground-color: #CB7600 !important;
+  --dimension-foreground-color: #1B84BF !important;
+  --warning-background-color: #FF9800 !important;
+  --warning-foreground-color: #000000 !important;
+  --success-background-color: #27700E !important;
+  --info-foreground-color: #FFFFFF !important;
+  --secondary-foreground-color: #000000 !important;
+  --info-background-color: #2196F3 !important;
+  --measure-background-color: #FFF8EF !important;
+  --contextual-navbar-background-color: #FFFFFF !important;
+  --accent-background-color: #4200DB !important;
+  --visualization-background-color: #6842FF !important;
+  --connection-background-color: #FF4B14 !important;
+  --secondary-background-color: #F9F9FB !important;
+  --danger-background-color: #C82745 !important;
+  --automation-background-color: #D600BA !important;
+  --success-foreground-color: #FFFFFF !important;
+  --danger-foreground-color: #FFFFFF !important;
+  --dimension-background-color: #EEF8FF !important;
+  --insight-foreground-color: #FFFFFF !important;
+  --primary-background-color: #FFFFFF !important;
+  --insight-background-color: #78008A !important;
+  --visualization-foreground-color: #FFFFFF !important;
+  --global-navbar-foreground-color: #5A5A5B !important;
+  --color-bg: #faf9fc !important;
+  --color-navbar-bg: #f9f9fb !important;
+  --color-navbar-fg: #131920 !important;
+  --color-navbar-divider: rgba(0, 0, 0, .12) !important;
+  --color-leftnav-bg: #ffffff !important;
+  --color-bg-chat-view: #f9f9fb !important;
+  --color-bg-secondary: #ffffff !important;
+  --color-bg-tertiary: #f9fafb !important;
+  --color-bg-hover: #f3f4f6 !important;
+  --color-surface: #f9fafb !important;
+  --color-surface-hover: #f3f4f6 !important;
+  --color-surface-active: #e5e7eb !important;
+  --color-border: rgba(0, 0, 0, .12) !important;
+  --color-border-light: rgba(0, 0, 0, .06) !important;
+  --color-border-strong: #d1d5db !important;
+  --background-toggle-off-default: rgba(255, 255, 255, 0) !important;
+  --color-primary: #4200db !important;
+  --color-primary-dark: #35009e !important;
+  --color-primary-light: #8575ff !important;
+  --color-primary-bg: #e8e6ff !important;
+  --color-primary-hover-border: #35009e !important;
+  --color-nav-icon-active: #4200db !important;
+  --color-nav-hover-border: #4200db !important;
+  --color-primary-alpha-3: color-mix(in srgb, #4200db 3%, transparent) !important;
+  --color-primary-alpha-5: color-mix(in srgb, #4200db 5%, transparent) !important;
+  --color-primary-alpha-8: color-mix(in srgb, #4200db 8%, transparent) !important;
+  --color-primary-alpha-12: color-mix(in srgb, #4200db 12%, transparent) !important;
+  --color-primary-alpha-15: color-mix(in srgb, #4200db 15%, transparent) !important;
+  --color-primary-alpha-20: color-mix(in srgb, #4200db 20%, transparent) !important;
+  --color-primary-alpha-25: color-mix(in srgb, #4200db 25%, transparent) !important;
+  --color-primary-alpha-30: color-mix(in srgb, #4200db 30%, transparent) !important;
+  --color-primary-alpha-40: color-mix(in srgb, #4200db 40%, transparent) !important;
+  --color-primary-alpha-50: color-mix(in srgb, #4200db 50%, transparent) !important;
+  --color-primary-alpha-60: color-mix(in srgb, #4200db 60%, transparent) !important;
+  --color-primary-subtle: color-mix(in srgb, #4200db 12%, transparent) !important;
+  --color-primary-border: color-mix(in srgb, #4200db 30%, transparent) !important;
+  --color-focus-ring: #4200db !important;
+  --color-sidebar-hover: color-mix(in srgb, #4200db 12%, transparent) !important;
+  --color-sidebar-hover-solid: color-mix(in srgb, #4200db 12%, #faf9fc) !important;
+  --block-selection-outline-offset: 2px !important;
+  --color-accent: #4200db !important;
+  --color-accent-foreground: #4200db !important;
+  --color-accent-dark: #35009e !important;
+  --color-accent-light: #e8e6ff !important;
+  --color-accent-inverse: #ffffff !important;
+  --color-link: #4200db !important;
+  --color-brand-ai-gradient-start: #6842ff !important;
+  --color-brand-ai-gradient-mid: #d600ba !important;
+  --color-brand-ai-gradient-end: #ff4b14 !important;
+  --color-brand-kiro: #9147ff !important;
+  --color-primary-gradient-end: #e8e6ff !important;
+  --color-primary-bg-solid: #e8e6ff !important;
+  --color-user-bubble: #F3F3F7 !important;
+  --color-user-bubble-text: #131920 !important;
+  --color-text: #131920 !important;
+  --color-text-secondary: #5e5e5e !important;
+  --color-text-tertiary: #656871 !important;
+  --color-text-muted: #656871 !important;
+  --color-text-on-primary: #ffffff !important;
+  --color-success: #00802f !important;
+  --color-success-dark: #00471e !important;
+  --color-success-light: #d9ffd6 !important;
+  --color-success-hover: #005c26 !important;
+  --color-success-bg: #e6f5eb !important;
+  --color-success-border: #b3d9bf !important;
+  --color-success-foreground: #00802f !important;
+  --color-success-dark-foreground: #00471e !important;
+  --color-success-text: #00471e !important;
+  --color-error: #db0000 !important;
+  --color-error-dark: #700000 !important;
+  --color-error-light: #ffe0e0 !important;
+  --color-error-hover: #ffe0e0 !important;
+  --color-error-bg: #fceaea !important;
+  --color-error-border: #f2cccc !important;
+  --color-error-active-border: #db0000 !important;
+  --color-error-foreground: #db0000 !important;
+  --color-error-dark-foreground: #700000 !important;
+  --color-error-inverse: #ffffff !important;
+  --color-error-text: #700000 !important;
+  --color-warning: #f2b100 !important;
+  --color-warning-dark: #573a00 !important;
+  --color-warning-light: #fffbbd !important;
+  --color-warning-hover: #db9200 !important;
+  --color-warning-bg: #fef7e6 !important;
+  --color-warning-border: #f9dfa3 !important;
+  --color-warning-foreground: #f2b100 !important;
+  --color-warning-dark-foreground: #573a00 !important;
+  --color-warning-inverse: #573a00 !important;
+  --color-surface-warning: #fffbbd !important;
+  --color-text-warning: #573a00 !important;
+  --color-info: #006ce0 !important;
+  --color-info-dark: #002a66 !important;
+  --color-info-light: #d1f1ff !important;
+  --color-info-hover: #003b8f !important;
+  --color-info-bg: #ebf3fc !important;
+  --color-info-border: #b3d1f0 !important;
+  --color-info-foreground: #006ce0 !important;
+  --color-info-dark-foreground: #002a66 !important;
+  --color-info-inverse: #ffffff !important;
+  --color-overlay: rgba(0, 0, 0, .5) !important;
+  --color-shadow: rgba(0, 0, 0, .08) !important;
+  --color-hover: rgba(0, 0, 0, .05) !important;
+  --color-tooltip-bg: rgba(0, 0, 0, .85) !important;
+  --color-tooltip-text: #ffffff !important;
+  --color-voice-purple: #8575ff !important;
+  --color-voice-purple-dark: #4200db !important;
+  --color-voice-purple-light: #8575ff !important;
+  --color-voice-red: #db0000 !important;
+  --color-voice-red-dark: #700000 !important;
+  --color-voice-amber: #f2b100 !important;
+  --color-voice-purple-glow: rgba(66, 0, 219, .4) !important;
+  --color-voice-red-glow: rgba(219, 0, 0, .4) !important;
+  --font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  --font-mono: "SF Mono", "Monaco", "Menlo", "Consolas", monospace !important;
+  --text-2xs: .5625rem !important;
+  --text-xs: .625rem !important;
+  --text-sm: .6875rem !important;
+  --text-base: .75rem !important;
+  --text-md: .8125rem !important;
+  --text-lg: .875rem !important;
+  --text-xl: 1rem !important;
+  --text-2xl: 1.125rem !important;
+  --text-3xl: 1.25rem !important;
+  --text-4xl: 1.5rem !important;
+  --text-5xl: 2rem !important;
+  --spacing-1: calc(.25rem * 1) !important;
+  --spacing-1-5: calc(.25rem * 1.5) !important;
+  --spacing-2: calc(.25rem * 2) !important;
+  --spacing-3: calc(.25rem * 3) !important;
+  --spacing-4: calc(.25rem * 4) !important;
+  --spacing-5: calc(.25rem * 5) !important;
+  --spacing-6: calc(.25rem * 6) !important;
+  --spacing-7: calc(.25rem * 7) !important;
+  --spacing-8: calc(.25rem * 8) !important;
+  --spacing-9: calc(.25rem * 9) !important;
+  --spacing-10: calc(.25rem * 10) !important;
+  --border-radius-rounded-lg: 8px !important;
+  --radius-sm: 6px !important;
+  --radius-md: 10px !important;
+  --radius-card: 12px !important;
+  --radius-lg: 16px !important;
+  --radius-pill: 8px !important;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .05) !important;
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, .08) !important;
+  --shadow-lg: 0 4px 16px 4px rgba(0, 0, 0, .16), 0 2px 6px 1px rgba(0, 0, 0, .16) !important;
+  --color-success-bg-solid: #d9ffd6 !important;
+  --color-error-bg-solid: #ffe0e0 !important;
+  --color-error-border-solid: #ffe0e0 !important;
+  --color-warning-bg-solid: #fffbbd !important;
+  --color-warning-text: #573a00 !important;
+  --color-info-bg-solid: #d1f1ff !important;
+  --color-info-bg-solid-alt: #d1f1ff !important;
+  --color-info-text: #002a66 !important;
+  --color-info-text-alt: #002a66 !important;
+  --color-emerald: #10b981 !important;
+  --color-teal: #4ecdc4 !important;
+  --color-code-bg: #F3F3F7 !important;
+  --color-code-header-bg: #f1f3f5 !important;
+  --color-code-text: #24292e !important;
+  --color-code-border: #e1e4e8 !important;
+  --color-code-muted: #6a737d !important;
+  --color-inline-code-bg: #F3F3F7 !important;
+  --color-inline-code-text: #24292e !important;
+  --color-inline-code-border: #e1e4e8 !important;
+  --color-scrollbar-thumb: #d1d5db !important;
+  --color-scrollbar-track: transparent !important;
+  --qs-data-cat-01: #4338CA !important;
+  --qs-data-cat-02: #D97706 !important;
+  --qs-data-cat-03: #0891B2 !important;
+  --qs-data-cat-04: #8B5CF6 !important;
+  --qs-data-cat-05: #15803D !important;
+  --qs-data-cat-06: #0C4A6E !important;
+  --qs-data-cat-07: #D946EF !important;
+  --qs-data-cat-08: #65A30D !important;
+  --qs-data-cat-09: #1D4ED8 !important;
+  --qs-data-cat-10: #831843 !important;
+  --qs-data-cat-11: #C2410C !important;
+  --qs-data-cat-12: #115E59 !important;
+  --qs-data-cat-other: #737373 !important;
+  --qs-content: #fff !important;
+  --qs-main: #f9f9fb !important;
+  --qs-primary-foreground: #131920 !important;
+  --qs-secondary-foreground: #656871 !important;
+  --qs-tertiary-foreground: #656871 !important;
+  --qs-placeholder-foreground: #656871 !important;
+  --qs-divider: #dedee3 !important;
+  --qs-default-border: #8c8c94 !important;
+  --qs-neutral-soft: #b4b4bb !important;
+  --qs-neutral-gray-50: #f9fafb !important;
+  --qs-tertiary-background: #f9fafb !important;
+  --qs-action-hover: #f3f3f7 !important;
+  --qs-primary-default: #4200db !important;
+  --qs-primary-dark: #35009e !important;
+  --qs-primary-medium: #8575ff !important;
+  --qs-primary-light: #e8e6ff !important;
+  --qs-primary-inverse: #fff !important;
+  --qs-success-default: #00802f !important;
+  --qs-success-dark: #00471e !important;
+  --qs-success-light: #d9ffd6 !important;
+  --qs-error-default: #db0000 !important;
+  --qs-error-dark: #700000 !important;
+  --qs-warning-default: #f2b100 !important;
+  --qs-warning-dark: #573a00 !important;
+  --qs-warning-light: #fffbbd !important;
+  --qs-info-default: #006ce0 !important;
+  --qs-info-dark: #002a66 !important;
+  --safe-top: 0px !important;
+  --safe-bottom: 0px !important;
+  --safe-left: 0px !important;
+  --safe-right: 0px !important;
+  --qs-action-active: #e8e6ff !important;
+  --qs-action-active-hover: #b2a8ff !important;
+  --qs-action-disabled: #f3f3f7 !important;
+  --qs-active-border: #4200db !important;
+  --qs-application-navbar: #4200db !important;
+  --qs-application-navbar-dark: #35009e !important;
+  --qs-application-navbar-foreground: #fff !important;
+  --qs-application-navbar-light: #e8e6ff !important;
+  --qs-automation-dark: #660052 !important;
+  --qs-automation-default: #d600ba !important;
+  --qs-automation-light: #ffe0fb !important;
+  --qs-automation-medium: #b3008f !important;
+  --qs-automation-soft: #ff94f1 !important;
+  --qs-avatar-blue-bg: #d1f1ff !important;
+  --qs-avatar-blue-fg: #002a66 !important;
+  --qs-avatar-fuchsia-bg: #fce6ff !important;
+  --qs-avatar-fuchsia-fg: #590066 !important;
+  --qs-avatar-green-bg: #d9ffd6 !important;
+  --qs-avatar-green-fg: #00471e !important;
+  --qs-avatar-neutral-bg: #dedee3 !important;
+  --qs-avatar-neutral-fg: #131920 !important;
+  --qs-avatar-orange-bg: #ffe0d6 !important;
+  --qs-avatar-orange-fg: #661800 !important;
+  --qs-avatar-pink-bg: #ffe0fb !important;
+  --qs-avatar-pink-fg: #660052 !important;
+  --qs-avatar-primary-bg: #e8e6ff !important;
+  --qs-avatar-primary-fg: #35009e !important;
+  --qs-avatar-red-bg: #ffe0e0 !important;
+  --qs-avatar-red-fg: #700000 !important;
+  --qs-avatar-violet-bg: #f2e5ff !important;
+  --qs-avatar-violet-fg: #45008a !important;
+  --qs-avatar-yellow-bg: #fffbbd !important;
+  --qs-avatar-yellow-fg: #573a00 !important;
+  --qs-blue-100: #e2ebff !important;
+  --qs-blue-1000: #060d27 !important;
+  --qs-blue-200: #c2d5ff !important;
+  --qs-blue-300: #9fbdff !important;
+  --qs-blue-400: #7ea0fc !important;
+  --qs-blue-50: #fafbff !important;
+  --qs-blue-500: #517df6 !important;
+  --qs-blue-600: #2d5fe8 !important;
+  --qs-blue-700: #1d3cb9 !important;
+  --qs-blue-800: #162c85 !important;
+  --qs-blue-900: #102165 !important;
+  --qs-blue-950: #0b1746 !important;
+  --qs-brand: #fff !important;
+  --qs-brand-foreground: #131920 !important;
+  --qs-brand-navbar: #131920 !important;
+  --qs-brand-navbar-dark: #000 !important;
+  --qs-brand-navbar-foreground: #fff !important;
+  --qs-brand-navbar-light: #dedee3 !important;
+  --qs-coachmark: #006ce0 !important;
+  --qs-connection-dark: #661800 !important;
+  --qs-connection-default: #db3300 !important;
+  --qs-connection-light: #ffe0d6 !important;
+  --qs-connection-soft: #ff997a !important;
+  --qs-content-inverse: #333843 !important;
+  --qs-content-inverse-active: #131920 !important;
+  --qs-contrast-foreground: #131920 !important;
+  --qs-control-selected-bg: #4200db !important;
+  --qs-control-selected-hover-bg: #35009e !important;
+  --qs-darkpurple1-100: #eee1ef !important;
+  --qs-darkpurple1-1000: #130b14 !important;
+  --qs-darkpurple1-200: #dcc0dd !important;
+  --qs-darkpurple1-300: #c99ecc !important;
+  --qs-darkpurple1-400: #b57ab8 !important;
+  --qs-darkpurple1-50: #f8f2f8 !important;
+  --qs-darkpurple1-500: #97529b !important;
+  --qs-darkpurple1-600: #754078 !important;
+  --qs-darkpurple1-700: #542e57 !important;
+  --qs-darkpurple1-800: #472749 !important;
+  --qs-darkpurple1-900: #341c35 !important;
+  --qs-darkpurple1-950: #241325 !important;
+  --qs-darkpurple2-100: #f1e3fc !important;
+  --qs-darkpurple2-1000: #1b042f !important;
+  --qs-darkpurple2-200: #e7d0fb !important;
+  --qs-darkpurple2-300: #d6b0f8 !important;
+  --qs-darkpurple2-400: #be81f3 !important;
+  --qs-darkpurple2-50: #f8f1fe !important;
+  --qs-darkpurple2-500: #a652ef !important;
+  --qs-darkpurple2-600: #8e24eb !important;
+  --qs-darkpurple2-700: #7413c9 !important;
+  --qs-darkpurple2-800: #580e98 !important;
+  --qs-darkpurple2-900: #36095d !important;
+  --qs-darkpurple2-950: #260642 !important;
+  --qs-data-categorical-01: #4338ca !important;
+  --qs-data-categorical-02: #d97706 !important;
+  --qs-data-categorical-03: #0891b2 !important;
+  --qs-data-categorical-04: #8b5cf6 !important;
+  --qs-data-categorical-05: #15803d !important;
+  --qs-data-categorical-06: #0c4a6e !important;
+  --qs-data-categorical-07: #d946ef !important;
+  --qs-data-categorical-08: #65a30d !important;
+  --qs-data-categorical-09: #1d4ed8 !important;
+  --qs-data-categorical-10: #831843 !important;
+  --qs-data-categorical-11: #c2410c !important;
+  --qs-data-categorical-12: #115e59 !important;
+  --qs-data-categorical-other: #737373 !important;
+  --qs-data-divergent-negative: #ea580c !important;
+  --qs-data-divergent-positive: #4f46e5 !important;
+  --qs-data-divergent-red-green-negative: #dc2626 !important;
+  --qs-data-divergent-red-green-positive: #16a34a !important;
+  --qs-data-missing: #d4d4d4 !important;
+  --qs-data-sentiment-neutral: #737373 !important;
+  --qs-data-sentiment-warning: #9e6900 !important;
+  --qs-data-sequential-duochromatic-high: #1e1b4b !important;
+  --qs-data-sequential-duochromatic-low: #8b5cf6 !important;
+  --qs-data-sequential-monochromatic-high: #4f46e5 !important;
+  --qs-default-badge: #b4b4bb !important;
+  --qs-default-badge-dot: #656871 !important;
+  --qs-dimension: #4200db !important;
+  --qs-dimension-experimental: #4200db !important;
+  --qs-dimension-experimental-foreground: #4200db !important;
+  --qs-dimension-foreground: #fff !important;
+  --qs-disabled: #8c8c94 !important;
+  --qs-disabled-border: #dedee3 !important;
+  --qs-disabled-foreground: #b4b4bb !important;
+  --qs-divider-light: #f3f3f7 !important;
+  --qs-error-active-border: #db0000 !important;
+  --qs-error-border: #ffe0e0 !important;
+  --qs-error-foreground: #db0000 !important;
+  --qs-error-inverse: #fff !important;
+  --qs-error-light: #ffe0e0 !important;
+  --qs-error-medium: #900 !important;
+  --qs-error-soft: #ff9e9e !important;
+  --qs-focus-offset: 1px !important;
+  --qs-font-base-letter-spacing: .15px !important;
+  --qs-font-display: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-font-family: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-gradient-automation-light-stop: #ffe0fb !important;
+  --qs-gradient-automation-medium-stop: #b3008f !important;
+  --qs-gradient-automation-stop: #d600ba !important;
+  --qs-gradient-connection-light-stop: #ffe0d6 !important;
+  --qs-gradient-connection-stop: #db3300 !important;
+  --qs-gradient-insight-light-stop: #fce6ff !important;
+  --qs-gradient-insight-stop: #a000b8 !important;
+  --qs-gradient-visualization-light-stop: #f2e5ff !important;
+  --qs-gradient-visualization-stop: #7300e5 !important;
+  --qs-green-100: #ccffd8 !important;
+  --qs-green-1000: #001409 !important;
+  --qs-green-200: #a9efba !important;
+  --qs-green-300: #84d39a !important;
+  --qs-green-400: #71c68c !important;
+  --qs-green-50: #f0fff3 !important;
+  --qs-green-500: #5bbe7a !important;
+  --qs-green-600: #3c955a !important;
+  --qs-green-700: #227340 !important;
+  --qs-green-800: #00441f !important;
+  --qs-green-900: #003317 !important;
+  --qs-green-950: #002410 !important;
+  --qs-grid-gap: 16px !important;
+  --qs-grid-gap-xl: 24px !important;
+  --qs-hero-banner-button-hover: color-mix(in srgb, #fff, transparent 60%) !important;
+  --qs-hover-border: #333843 !important;
+  --qs-info-inverse: #fff !important;
+  --qs-info-light: #d1f1ff !important;
+  --qs-info-medium: #003b8f !important;
+  --qs-info-soft: #75cfff !important;
+  --qs-insight-dark: #590066 !important;
+  --qs-insight-default: #a000b8 !important;
+  --qs-insight-light: #fce6ff !important;
+  --qs-insight-soft: #f299ff !important;
+  --qs-main-foreground: #131920 !important;
+  --qs-main-secondary-foreground: #656871 !important;
+  --qs-measure: #00802f !important;
+  --qs-measure-experimental: #f2b100 !important;
+  --qs-measure-experimental-foreground: #f2b100 !important;
+  --qs-measure-foreground: #fff !important;
+  --qs-neutral-0: #fff !important;
+  --qs-neutral-100: #f5f3ef !important;
+  --qs-neutral-1000: #0b0a0a !important;
+  --qs-neutral-200: #ece9e4 !important;
+  --qs-neutral-300: #e2dfda !important;
+  --qs-neutral-400: #cdc9c1 !important;
+  --qs-neutral-50: #faf9f7 !important;
+  --qs-neutral-500: #adaaa3 !important;
+  --qs-neutral-600: #94918b !important;
+  --qs-neutral-700: #7d7a73 !important;
+  --qs-neutral-800: #5e5b56 !important;
+  --qs-neutral-900: #302f2c !important;
+  --qs-neutral-950: #151310 !important;
+  --qs-neutral-black: #000 !important;
+  --qs-neutral-dark: #333843 !important;
+  --qs-neutral-deep: #656871 !important;
+  --qs-neutral-default: #dedee3 !important;
+  --qs-neutral-light: #f3f3f7 !important;
+  --qs-neutral-lightest: #f9f9fb !important;
+  --qs-neutral-medium: #8c8c94 !important;
+  --qs-neutral-strong: #131920 !important;
+  --qs-neutral-white: #fff !important;
+  --qs-overlay: color-mix(in srgb, #131920, transparent 50%) !important;
+  --qs-popover-border: transparent !important;
+  --qs-primary-inverse-foreground: #fff !important;
+  --qs-primary-soft: #b2a8ff !important;
+  --qs-progress-active: #4200db !important;
+  --qs-red-100: #ffe4e1 !important;
+  --qs-red-1000: #240004 !important;
+  --qs-red-200: #ffc7c2 !important;
+  --qs-red-300: #ffa099 !important;
+  --qs-red-400: #eb6560 !important;
+  --qs-red-50: #fff6f5 !important;
+  --qs-red-500: #c33c38 !important;
+  --qs-red-600: #aa2b2b !important;
+  --qs-red-700: #8a0f0f !important;
+  --qs-red-800: #6e000d !important;
+  --qs-red-900: #57000a !important;
+  --qs-red-950: #3d0007 !important;
+  --qs-secondary: #dedee3 !important;
+  --qs-secondary-dark: #b4b4bb !important;
+  --qs-secondary-light: #f3f3f7 !important;
+  --qs-shadow: #00000029 !important;
+  --qs-shadow-lg: 0 4px 16px 4px #00000029, 0 2px 6px 1px #00000029 !important;
+  --qs-shadow-md: 0 0 2px 0 #00000029, 0 2px 8px 1px #00000029 !important;
+  --qs-shadow-pin-left: inset -4px 0 4px -4px #00000029 !important;
+  --qs-shadow-pin-right: inset 4px 0 4px -4px #00000029 !important;
+  --qs-shadow-sm: 0 0 2px 0 #00000029, 0 0 4px 0 #00000029 !important;
+  --qs-shadow-xl: 0 4px 8px 2px #00000029, 0 6px 20px 4px #00000029 !important;
+  --qs-spice: #ff9800 !important;
+  --qs-success-inverse: #fff !important;
+  --qs-success-medium: #005c26 !important;
+  --qs-success-soft: #aeffa8 !important;
+  --qs-tag-default: #dedee3 !important;
+  --qs-tag-soft-border: #b4b4bb !important;
+  --qs-toggle-tile-lg: calc(.25rem * 15) !important;
+  --qs-toggle-tile-md: calc(.25rem * 12) !important;
+  --qs-toggle-tile-sm: calc(.25rem * 8) !important;
+  --qs-transparent: transparent !important;
+  --qs-visualization-dark: #45008a !important;
+  --qs-visualization-default: #7300e5 !important;
+  --qs-visualization-light: #f2e5ff !important;
+  --qs-visualization-soft: #d4a8ff !important;
+  --qs-warning-experimental: #f2b100 !important;
+  --qs-warning-experimental-light: #fffbbd !important;
+  --qs-warning-experimental-light-foreground: #fffbbd !important;
+  --qs-warning-inverse: #573a00 !important;
+  --qs-warning-medium: #8a5a00 !important;
+  --qs-warning-soft: #ffed4d !important;
+  --qs-width-modal-lg: 1136px !important;
+  --qs-width-modal-md: 600px !important;
+  --qs-width-modal-sm: 384px !important;
+  --qs-yellow-100: #fff5cf !important;
+  --qs-yellow-1000: #1f1100 !important;
+  --qs-yellow-200: #ffe79e !important;
+  --qs-yellow-300: #fbd86f !important;
+  --qs-yellow-400: #facb3d !important;
+  --qs-yellow-50: #fffcf0 !important;
+  --qs-yellow-500: #e2ac36 !important;
+  --qs-yellow-600: #ca8d2b !important;
+  --qs-yellow-700: #9d672f !important;
+  --qs-yellow-800: #7a4c19 !important;
+  --qs-yellow-900: #522e00 !important;
+  --qs-yellow-950: #381f00 !important;
+  --qs-duration-reorder: .125s !important;
+  --qs-ease-reorder: ease-in-out !important;
+  --chat-column-base: 720px !important;
+  --chat-column-max: 720px !important;
+  --z-subtask-modal: 10000 !important;
+  --z-above-subtask-modal: 10001 !important;
+  --react-pdf-text-layer: 1 !important;
+  --highlight-bg-color: rgba(180, 0, 170, 1) !important;
+  --highlight-selected-bg-color: rgba(0, 100, 0, 1) !important;
+  --react-pdf-annotation-layer: 1 !important;
+  --annotation-unfocused-field-background: url("data:image/svg+xml;charset=UTF-8,<svg width='1px' height='1px' xmlns='http://www.w3.org/2000/svg'><rect width='100%' height='100%' style='fill:rgba(0, 54, 255, 0.13);'/></svg>") !important;
+  --input-focus-border-color: Highlight !important;
+  --input-focus-outline: 1px solid Canvas !important;
+  --input-unfocused-border-color: transparent !important;
+  --input-disabled-border-color: transparent !important;
+  --input-hover-border-color: black !important;
+  --link-outline: none !important;
+}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学生端交互原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.563.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>学生每次打开，只看到一件该做的事</h1>
+  <p>学生端交互原型 · 以需求文档里的学生甲为例（大学院考生；X / Y / Z 均为虚构院校，日期仅作演示）</p>
+</header>
+<style nonce="pPrPa70CDZ055GTtTtTczA==">
+:root{
+  --yuxi-primary:var(--ant-color-primary,#b5121f);
+  --yuxi-primary-hover:var(--ant-color-primary-hover,#8e0e18);
+  --yuxi-primary-bg:var(--ant-color-primary-bg,#fcedef);
+  --yuxi-brand-bright:#d31a29;
+  --yuxi-bg-page:var(--ant-color-bg-layout,#fbfaf8);
+  --yuxi-bg-alt:var(--ant-color-fill-tertiary,#f4f1ec);
+  --yuxi-panel:var(--ant-color-bg-elevated,#faf8f5);
+  --yuxi-surface:var(--ant-color-bg-container,#ffffff);
+  --yuxi-pill-bg:#f1ede6;
+  --yuxi-bar-2:#ede9e2;
+  --yuxi-error:var(--ant-color-error,#c0392b);
+  --yuxi-error-bg:var(--ant-color-error-bg,#fbedeb);
+  --yuxi-error-border:var(--ant-color-error-border,#e9beb8);
+  --yuxi-success:var(--ant-color-success,#2e7d5b);
+  --yuxi-success-bg:var(--ant-color-success-bg,#eaf4ef);
+  --yuxi-success-border:var(--ant-color-success-border,#b8d9c9);
+  --yuxi-info:var(--ant-color-info,#3c6e9f);
+  --yuxi-info-bg:var(--ant-color-info-bg,#edf3f8);
+  --yuxi-text:var(--ant-color-text,#1a1618);
+  --yuxi-text-secondary:var(--ant-color-text-secondary,#544e48);
+  --yuxi-text-tertiary:var(--ant-color-text-tertiary,#6b645d);
+  --yuxi-faint:var(--ant-color-text-quaternary,#767069);
+  --yuxi-border:var(--ant-color-border,#d8d2c9);
+  --yuxi-border-secondary:var(--ant-color-border-secondary,#e9e5df);
+  --yuxi-split:var(--ant-color-split,#efebe4);
+  --yuxi-line-warm:#e3ded6;
+  --yuxi-space-1:4px; --yuxi-space-2:8px; --yuxi-space-3:12px; --yuxi-space-4:16px; --yuxi-space-6:24px; --yuxi-space-8:32px;
+  --yuxi-radius-control:10px; --yuxi-radius-card:16px; --yuxi-radius-card-lg:20px; --yuxi-radius-pill:999px;
+  --yuxi-radius-modal:12px; --yuxi-radius-sm:8px; --yuxi-radius-xs:6px;
+  --yuxi-shadow-card:0 28px 70px -34px rgba(26,22,24,0.3);
+  --yuxi-shadow-soft:0 8px 24px -16px rgba(26,22,24,0.22);
+  --yuxi-font-sans:'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --yuxi-font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --yuxi-text-xs:12px; --yuxi-text-13:13px; --yuxi-text-sm:14px; --yuxi-text-md:15px; --yuxi-text-base:16px;
+  --yuxi-text-lg:18px; --yuxi-text-xl:20px; --yuxi-text-2xl:24px;
+  --yuxi-control:40px; --yuxi-control-lg:48px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--yuxi-bg-page);color:var(--yuxi-text);font-family:var(--yuxi-font-sans);font-size:var(--yuxi-text-md);-webkit-font-smoothing:antialiased}
+.top{max-width:1280px;margin:0 auto;padding:var(--yuxi-space-8) var(--yuxi-space-8) 0}
+.top h1{font-size:var(--yuxi-text-2xl);margin:0 0 var(--yuxi-space-2);font-weight:700}
+.top p{margin:0;color:var(--yuxi-text-tertiary);font-size:var(--yuxi-text-sm)}
+.wrap{max-width:1280px;margin:0 auto;padding:var(--yuxi-space-6) var(--yuxi-space-8) var(--yuxi-space-8);display:grid;grid-template-columns:380px minmax(0,1fr);gap:var(--yuxi-space-8);align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding:var(--yuxi-space-4)}.top{padding:var(--yuxi-space-4) var(--yuxi-space-4) 0}.phone{margin:0 auto}}
+
+/* phone */
+.phone{position:relative;width:100%;max-width:380px;height:780px;background:var(--yuxi-bg-page);border:8px solid var(--yuxi-text);border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--yuxi-shadow-card)}
+.status{height:32px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 var(--yuxi-space-6);font:500 var(--yuxi-text-xs) var(--yuxi-font-mono);color:var(--yuxi-text)}
+.scr{flex:1;overflow-y:auto;padding:0 var(--yuxi-space-4) var(--yuxi-space-6)}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--yuxi-surface);border-top:1px solid var(--yuxi-border-secondary);padding:var(--yuxi-space-1) var(--yuxi-space-1) var(--yuxi-space-3)}
+.tab{border:0;background:none;font:500 var(--yuxi-text-xs) var(--yuxi-font-sans);color:var(--yuxi-text-tertiary);display:flex;flex-direction:column;align-items:center;gap:var(--yuxi-space-1);padding:var(--yuxi-space-2) 0;cursor:pointer;position:relative;transition:color .15s ease}
+.tab:hover{color:var(--yuxi-primary-hover)}
+.tab svg{width:20px;height:20px}
+.tab.on{color:var(--yuxi-primary);font-weight:700}
+.tab .dot{position:absolute;top:var(--yuxi-space-1);left:calc(50% + 8px);min-width:16px;height:16px;border-radius:var(--yuxi-radius-pill);background:var(--yuxi-primary);color:var(--yuxi-surface);font:500 11px/16px var(--yuxi-font-mono);padding:0 var(--yuxi-space-1)}
+
+.hd{padding:var(--yuxi-space-4) var(--yuxi-space-1) var(--yuxi-space-3)}
+.hello{font-size:var(--yuxi-text-2xl);font-weight:700}
+.sub{font-size:var(--yuxi-text-13);color:var(--yuxi-text-tertiary);margin-top:var(--yuxi-space-1);line-height:1.5}
+.card{background:var(--yuxi-surface);border-radius:var(--yuxi-radius-card);padding:var(--yuxi-space-4);border:1px solid var(--yuxi-border-secondary);margin-bottom:var(--yuxi-space-3)}
+.card.now{border-color:var(--yuxi-primary);box-shadow:var(--yuxi-shadow-soft);padding:var(--yuxi-space-6) var(--yuxi-space-4) var(--yuxi-space-4)}
+.kicker{font-size:var(--yuxi-text-xs);font-weight:700;color:var(--yuxi-primary);display:flex;align-items:center;gap:var(--yuxi-space-1);margin-bottom:var(--yuxi-space-2)}
+.kicker svg{width:14px;height:14px}
+.ttl{font-size:var(--yuxi-text-base);font-weight:700;line-height:1.45}
+.card.now .ttl{font-size:var(--yuxi-text-xl)}
+.why{font-size:var(--yuxi-text-13);color:var(--yuxi-text-secondary);margin-top:var(--yuxi-space-1);line-height:1.6}
+.t1{font-size:var(--yuxi-text-sm);font-weight:500;line-height:1.45}
+.t2{font-size:var(--yuxi-text-xs);color:var(--yuxi-text-tertiary);margin-top:2px;line-height:1.5}
+.times{margin-top:var(--yuxi-space-3);padding-top:var(--yuxi-space-3);border-top:1px solid var(--yuxi-split);display:grid;gap:var(--yuxi-space-2);font-size:var(--yuxi-text-13)}
+.time{display:flex;gap:var(--yuxi-space-2);align-items:center;color:var(--yuxi-text-secondary)}
+.time svg{width:16px;height:16px;flex:none}
+.time.off{color:var(--yuxi-error)}
+.mono{font-family:var(--yuxi-font-mono)}
+.kv{margin-top:var(--yuxi-space-3);display:grid;gap:var(--yuxi-space-2);font-size:var(--yuxi-text-13);line-height:1.5}
+.kv div{display:grid;grid-template-columns:64px 1fr;gap:var(--yuxi-space-2)}
+.kv span{color:var(--yuxi-text-tertiary)}
+
+/* buttons: 主按钮黑胶囊，红色只用于选中/强调 */
+.btn{appearance:none;border:1px solid transparent;border-radius:var(--yuxi-radius-pill);font:700 var(--yuxi-text-md) var(--yuxi-font-sans);height:var(--yuxi-control-lg);padding:0 20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:var(--yuxi-space-2);width:100%;transition:background .15s ease,border-color .15s ease,color .15s ease;box-shadow:none}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:#1a1618;color:#ffffff}
+.btn.pri:hover,.btn.pri:active{background:#000000}
+.btn.sec{background:var(--yuxi-surface);color:var(--yuxi-text);border-color:var(--yuxi-border);font-weight:500;height:var(--yuxi-control)}
+.btn.sec:hover{border-color:var(--yuxi-primary-hover);color:var(--yuxi-primary-hover)}
+.btn.ghost{background:none;color:var(--yuxi-text);font-weight:500;height:var(--yuxi-control)}
+.btn.ghost:hover{color:var(--yuxi-primary)}
+.acts{margin-top:var(--yuxi-space-4);display:grid;gap:var(--yuxi-space-2)}
+.acts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.acts.three .btn{font-size:var(--yuxi-text-13);padding:0 var(--yuxi-space-2);gap:var(--yuxi-space-1)}
+.acts.three .btn svg{width:16px;height:16px}
+.after{font-size:var(--yuxi-text-xs);color:var(--yuxi-text-tertiary);margin-top:var(--yuxi-space-3);line-height:1.6}
+.bubble{background:var(--yuxi-bg-alt);border-radius:var(--yuxi-radius-xs) var(--yuxi-radius-control) var(--yuxi-radius-control) var(--yuxi-radius-control);padding:var(--yuxi-space-3);font-size:var(--yuxi-text-sm);margin-top:var(--yuxi-space-3);line-height:1.55}
+.bubble b{display:block;font-size:var(--yuxi-text-xs);color:var(--yuxi-text-tertiary);font-weight:500;margin-bottom:var(--yuxi-space-1)}
+.pill{display:inline-flex;align-items:center;gap:var(--yuxi-space-1);font-size:var(--yuxi-text-13);font-weight:500;padding:var(--yuxi-space-1) var(--yuxi-space-3);border-radius:var(--yuxi-radius-pill);background:var(--yuxi-pill-bg);color:var(--yuxi-text-secondary);margin-top:var(--yuxi-space-3)}
+.pill.go{background:var(--yuxi-success-bg);color:var(--yuxi-success)}
+.pill svg{width:14px;height:14px}
+.link{display:block;background:none;border:0;padding:0;margin-top:var(--yuxi-space-3);color:var(--yuxi-text);text-decoration:underline;text-underline-offset:3px;font:500 var(--yuxi-text-13) var(--yuxi-font-sans);cursor:pointer}
+.link:hover{color:var(--yuxi-primary)}
+.sec-h{font-size:var(--yuxi-text-13);font-weight:700;color:var(--yuxi-text-secondary);margin:var(--yuxi-space-6) var(--yuxi-space-1) var(--yuxi-space-2)}
+.row{display:flex;align-items:center;gap:var(--yuxi-space-3);padding:var(--yuxi-space-3) var(--yuxi-space-4);background:var(--yuxi-surface);border:1px solid var(--yuxi-border-secondary);border-radius:var(--yuxi-radius-control);margin-bottom:var(--yuxi-space-2);cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;transition:background .15s ease,border-color .15s ease}
+.row:hover{background:var(--yuxi-bg-page)}
+.row.on{border-color:var(--yuxi-primary);background:var(--yuxi-primary-bg)}
+.row.dim{cursor:default;opacity:.7}
+.row .ic{width:32px;height:32px;border-radius:var(--yuxi-radius-sm);background:var(--yuxi-bg-alt);color:var(--yuxi-text-secondary);display:grid;place-items:center;flex:none}
+.row .ic svg{width:18px;height:18px}
+.row .tx{flex:1;min-width:0}
+.subv{margin:-4px 0 var(--yuxi-space-2) var(--yuxi-space-6);border-left:2px solid var(--yuxi-border-secondary);padding-left:var(--yuxi-space-3)}
+.subv div{display:flex;justify-content:space-between;gap:var(--yuxi-space-3);font-size:var(--yuxi-text-13);padding:var(--yuxi-space-2) 0}
+.subv span:last-child{color:var(--yuxi-text-tertiary)}
+.row .chev{width:16px;height:16px;color:var(--yuxi-faint);flex:none}
+.back{background:none;border:0;display:flex;align-items:center;gap:2px;color:var(--yuxi-text);font:500 var(--yuxi-text-sm) var(--yuxi-font-sans);padding:var(--yuxi-space-4) 0 0;cursor:pointer}
+.back:hover{color:var(--yuxi-primary)}
+.back svg{width:18px;height:18px}
+
+/* schools: 进度线沿用 Progress（已走 #B5121F，剩余 #F4F1EC） */
+.sch-h{display:flex;justify-content:space-between;gap:var(--yuxi-space-3);align-items:flex-start}
+.dead{color:var(--yuxi-error);font-size:var(--yuxi-text-xs);white-space:nowrap;padding-top:var(--yuxi-space-1)}
+.line{display:flex;align-items:flex-start;margin:var(--yuxi-space-4) calc(-1 * var(--yuxi-space-1)) 0}
+.st{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:var(--yuxi-space-2);position:relative;background:none;border:0;cursor:pointer;padding:0;font:inherit;color:inherit}
+.st::before{content:'';position:absolute;top:8px;left:-50%;right:50%;height:3px;background:var(--yuxi-bg-alt)}
+.st:first-child::before{display:none}
+.st.done::before,.st.now::before{background:var(--yuxi-primary)}
+.line.dashed .st::before{background:repeating-linear-gradient(90deg,var(--yuxi-border) 0 4px,transparent 4px 8px)}
+.st .d{width:19px;height:19px;border-radius:50%;border:3px solid var(--yuxi-border-secondary);background:var(--yuxi-surface);position:relative;z-index:1}
+.st.done .d{background:var(--yuxi-primary);border-color:var(--yuxi-primary)}
+.st.now .d{border-color:var(--yuxi-primary);box-shadow:0 0 0 4px var(--yuxi-primary-bg)}
+.st.wait .d{border-style:dashed;border-color:var(--yuxi-faint)}
+.st .l{font-size:11px;color:var(--yuxi-text-tertiary);text-align:center;line-height:1.3}
+.st.now .l{color:var(--yuxi-primary);font-weight:700}
+.here{font-size:var(--yuxi-text-13);margin-top:var(--yuxi-space-3);padding:var(--yuxi-space-3);background:var(--yuxi-primary-bg);border-radius:var(--yuxi-radius-control);color:var(--yuxi-primary-hover);line-height:1.55}
+.here.wait{background:var(--yuxi-bg-alt);color:var(--yuxi-text-secondary)}
+
+/* classes / me */
+.bk{display:grid;grid-template-columns:88px 1fr;gap:var(--yuxi-space-3)}
+.bk-l{font-size:var(--yuxi-text-xs);color:var(--yuxi-text-tertiary);border-right:1px solid var(--yuxi-split);padding-right:var(--yuxi-space-3)}
+.bk-d{font-size:var(--yuxi-text-sm);color:var(--yuxi-text);margin-bottom:2px}
+.svc div{display:flex;justify-content:space-between;gap:var(--yuxi-space-3);font-size:var(--yuxi-text-13);padding:var(--yuxi-space-2) 0;border-bottom:1px solid var(--yuxi-split)}
+.svc div:last-child{border:0}
+.svc span:last-child{color:var(--yuxi-text-tertiary);text-align:right}
+.ver{display:grid;grid-template-columns:64px 48px 1fr;gap:var(--yuxi-space-2);padding:var(--yuxi-space-3) 0;border-bottom:1px solid var(--yuxi-split);font-size:var(--yuxi-text-13)}
+.ver:last-child{border:0}
+.ver .vst{color:var(--yuxi-text-tertiary);text-align:right}
+
+/* sheet（Modal：白底，圆角 12） */
+.sheet-wrap{position:absolute;inset:0;display:none;z-index:20}
+.sheet-wrap.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(26,22,24,.4)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--yuxi-surface);border-radius:var(--yuxi-radius-modal) var(--yuxi-radius-modal) 0 0;padding:var(--yuxi-space-3) var(--yuxi-space-4) var(--yuxi-space-6);max-height:90%;overflow-y:auto}
+.grab{width:40px;height:4px;border-radius:var(--yuxi-radius-pill);background:var(--yuxi-border);margin:0 auto var(--yuxi-space-4)}
+.sh-t{font-size:var(--yuxi-text-lg);font-weight:700;margin:0 0 var(--yuxi-space-1)}
+.sh-s{font-size:var(--yuxi-text-13);color:var(--yuxi-text-tertiary);margin:0 0 var(--yuxi-space-3);line-height:1.55}
+.body{font-size:var(--yuxi-text-md);line-height:1.65;margin:var(--yuxi-space-2) 0}
+.chips{display:flex;flex-wrap:wrap;gap:var(--yuxi-space-2);margin:var(--yuxi-space-2) 0 var(--yuxi-space-4)}
+.chip{border:1px solid var(--yuxi-border);background:var(--yuxi-surface);border-radius:var(--yuxi-radius-pill);height:36px;padding:0 var(--yuxi-space-4);font:500 var(--yuxi-text-13) var(--yuxi-font-sans);cursor:pointer;color:var(--yuxi-text);transition:border-color .15s ease,color .15s ease}
+.chip:hover{border-color:var(--yuxi-primary-hover);color:var(--yuxi-primary-hover)}
+.chip.on{border-color:var(--yuxi-primary);background:var(--yuxi-primary-bg);color:var(--yuxi-primary)}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--yuxi-space-3)}
+.opt{border:1px solid var(--yuxi-border-secondary);border-radius:var(--yuxi-radius-card);padding:var(--yuxi-space-4) var(--yuxi-space-3);background:var(--yuxi-surface);text-align:left;cursor:pointer;font:inherit;color:inherit}
+.opt:hover{border-color:var(--yuxi-primary)}
+.opt svg{width:22px;height:22px;color:var(--yuxi-primary)}
+.opt .o1{font-weight:700;font-size:var(--yuxi-text-sm);margin-top:var(--yuxi-space-2)}
+.opt .o2{font-size:var(--yuxi-text-xs);color:var(--yuxi-text-tertiary);margin-top:2px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--yuxi-space-2)}
+.field label{display:block;font-size:var(--yuxi-text-xs);color:var(--yuxi-text-tertiary);margin-bottom:var(--yuxi-space-1)}
+.field input{width:100%;height:var(--yuxi-control);border:1px solid var(--yuxi-border);border-radius:var(--yuxi-radius-control);padding:0 var(--yuxi-space-2);font:500 var(--yuxi-text-md) var(--yuxi-font-mono);color:var(--yuxi-text);background:var(--yuxi-surface);outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.field input:hover{border-color:var(--yuxi-primary)}
+.field input:focus{border-color:var(--yuxi-primary);box-shadow:0 0 0 2px rgba(181,18,31,0.12)}
+.field input[readonly]{background:var(--yuxi-bg-alt);border-color:var(--yuxi-border-secondary)}
+.field.wide{grid-column:span 2}
+.note{font-size:var(--yuxi-text-13);background:var(--yuxi-info-bg);border-radius:var(--yuxi-radius-control);padding:var(--yuxi-space-3);color:var(--yuxi-text-secondary);display:flex;gap:var(--yuxi-space-2);margin:var(--yuxi-space-3) 0;line-height:1.55}
+.note svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--yuxi-info)}
+.note.red{background:var(--yuxi-error-bg);color:var(--yuxi-error)}
+.note.red svg{color:var(--yuxi-error)}
+.toast{position:absolute;left:var(--yuxi-space-4);right:var(--yuxi-space-4);bottom:88px;background:var(--yuxi-text);color:var(--yuxi-surface);border-radius:var(--yuxi-radius-control);padding:var(--yuxi-space-3) var(--yuxi-space-4);font-size:var(--yuxi-text-13);opacity:0;transform:translateY(8px);transition:opacity .25s ease-out,transform .25s ease-out;pointer-events:none;z-index:30;display:flex;gap:var(--yuxi-space-2);align-items:center;line-height:1.45}
+.toast svg{width:18px;height:18px;flex:none;color:var(--yuxi-success-border)}
+.toast.show{opacity:1;transform:none}
+
+/* log pane */
+.logpane{position:sticky;top:var(--yuxi-space-6);min-width:0}
+.logpane h2{font-size:var(--yuxi-text-xl);margin:var(--yuxi-space-1) 0 var(--yuxi-space-2);line-height:1.4}
+.lead{font-size:var(--yuxi-text-sm);color:var(--yuxi-text-secondary);margin:0 0 var(--yuxi-space-4);max-width:600px;line-height:1.7}
+.try{font-size:var(--yuxi-text-13);line-height:1.75;margin-bottom:var(--yuxi-space-4);color:var(--yuxi-text-secondary)}
+.try b{color:var(--yuxi-text)}
+.try ol{margin:var(--yuxi-space-1) 0 0;padding-left:20px}
+.rules{display:flex;flex-wrap:wrap;gap:var(--yuxi-space-2);margin-bottom:var(--yuxi-space-6)}
+.rules span{font-size:var(--yuxi-text-xs);border-radius:var(--yuxi-radius-pill);padding:var(--yuxi-space-1) var(--yuxi-space-3);background:var(--yuxi-pill-bg);color:var(--yuxi-text-secondary)}
+.logbar{display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--yuxi-text);padding-top:var(--yuxi-space-3);margin-bottom:var(--yuxi-space-3);font-weight:700;font-size:var(--yuxi-text-sm)}
+.logbar button{background:var(--yuxi-surface);border:1px solid var(--yuxi-border);border-radius:var(--yuxi-radius-pill);height:32px;padding:0 var(--yuxi-space-4);font:500 var(--yuxi-text-xs) var(--yuxi-font-sans);cursor:pointer;color:var(--yuxi-text)}
+.logbar button:hover{border-color:var(--yuxi-primary-hover);color:var(--yuxi-primary-hover)}
+#log{display:grid;gap:var(--yuxi-space-3);max-height:520px;overflow:auto;padding-right:var(--yuxi-space-1)}
+.ent{background:var(--yuxi-surface);border:1px solid var(--yuxi-border-secondary);border-left:3px solid var(--yuxi-border);padding:var(--yuxi-space-3) var(--yuxi-space-4);border-radius:0 var(--yuxi-radius-control) var(--yuxi-radius-control) 0}
+.ent.new{border-left-color:var(--yuxi-primary)}
+.ent .eh{display:flex;justify-content:space-between;gap:var(--yuxi-space-3);font-size:var(--yuxi-text-sm);font-weight:700}
+.ent .eh time{font:500 var(--yuxi-text-xs) var(--yuxi-font-mono);color:var(--yuxi-text-tertiary)}
+.ent dl{margin:var(--yuxi-space-2) 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--yuxi-space-1) var(--yuxi-space-4);font-size:var(--yuxi-text-xs)}
+.ent dt{color:var(--yuxi-text-tertiary)}
+.ent dd{margin:0}
+.empty{padding:var(--yuxi-space-6);border:1px dashed var(--yuxi-border);border-radius:var(--yuxi-radius-card);color:var(--yuxi-text-tertiary);font-size:var(--yuxi-text-sm);background:var(--yuxi-surface);line-height:1.6}
+@media(prefers-reduced-motion:no-preference){
+  .ent.new{animation:fi .35s ease-out}
+  @keyframes fi{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+}
+</style>
+
+<main class="wrap">
+  <div class="phone">
+    <div class="status"><span id="clock">19:40</span><span>示例教育</span></div>
+    <div id="scr" class="scr"></div>
+    <nav id="tabbar" class="tabbar"></nav>
+    <div id="sheetWrap" class="sheet-wrap"><div class="scrim" onclick="closeSheet()"></div><div id="sheet" class="sheet"></div></div>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <aside class="logpane">
+    <h2>学生点一下，后台按需求口径分开记录</h2>
+    <p class="lead">学生看到的是大白话和一个按钮。后台照需求文档分开记：成绩的预计、已取得、已核验；任务的提交和检查；课时的预约占用和实际扣减；学生确认和教务核对。</p>
+    <div class="try"><b>可以按这个顺序试：</b>
+      <ol>
+        <li>上传托福成绩（填分数并附成绩单）</li>
+        <li>回复陈老师的催办，试试「约定完成日期」</li>
+        <li>决定报不报 Z 大学</li>
+        <li>确认教务约好的一对一时间</li>
+        <li>在「我的学校」点站点看说明</li>
+        <li>在「材料」里交研究计划书第 4 版、确认最终稿</li>
+      </ol>
+    </div>
+    <div class="rules">
+      <span>学生不能自己标完成</span><span>预计分不参与资格判断</span><span>推荐不等于决定</span><span>预约占用不等于扣课</span><span>新版本不覆盖旧版本</span>
+    </div>
+    <div class="logbar"><span>后台记录</span><button onclick="resetDemo()">重置演示</button></div>
+    <div id="log"></div>
+  </aside>
+</main>
+
+<script>
+const T0 = () => ({
+  tab:'home', matView:'main', tmp:{},
+  clock:[19,40],
+  tasks:[
+    {id:'toefl',type:'upload',title:'上传托福成绩单',for:['X 大学','Y 大学'],due:'12/18',off:'X 大学出愿截止 1/10',after:'交了之后，由陈老师核验。',status:'todo'},
+    {id:'rec',type:'nudge',title:'回复陈老师：推荐信进展',from:'陈老师（班主任）',msg:'推荐信找到教授了吗？X 大学要求原件在截止前寄到学校。',for:['X 大学'],due:'12/16',off:'X 大学原件 1/10 前寄到',status:'todo'},
+    {id:'goalZ',type:'goal',title:'老师推荐 Z 大学，等你决定',for:['Z 大学'],due:'12/20',off:'Z 大学出愿截止 1/24',status:'todo'},
+    {id:'book',type:'book',title:'确认一对一上课时间',detail:'12/19 周六 14:00–15:00 · 王老师 · 研究计划书 · 线上',note:'教务已和王老师协调好这个时间。',for:[],status:'todo'},
+    {id:'rp',type:'revise',title:'研究计划书：按老师意见改第 3 版',for:['X 大学','Y 大学'],due:'12/22',off:'Y 大学出愿截止 1/17',after:'这份稿两所学校共用，改一次就够。',status:'todo'}
+  ],
+  hours:{bought:28,gift:2,used:16,booked:2},
+  bookings:[
+    {d:'12/16 周三',t:'19:00–20:00',who:'王老师',what:'研究计划书',st:'已预约'},
+    {d:'12/20 周日',t:'14:00–15:00',who:'佐藤老师',what:'面试练习',st:'已预约'}
+  ],
+  score:null, z:'candidate', zReason:'', fb:[false,false],
+  versions:[{v:1,d:'11/20',st:'老师已反馈'},{v:2,d:'12/02',st:'老师已反馈'},{v:3,d:'12/09',st:'老师提了 2 条意见'}],
+  finalOk:false, finalConfirmed:false, xChanged:false, log:[]
+});
+let S = T0();
+const $ = id => document.getElementById(id);
+const task = id => S.tasks.find(t => t.id === id);
+const remain = () => S.hours.bought + S.hours.gift - S.hours.used - S.hours.booked;
+const icons = () => { if (window.lucide) lucide.createIcons(); };
+const xd = () => S.xChanged ? '1/6' : '1/10';
+
+/* ---------- log ---------- */
+let lastAct = 0;
+function clockStr(){ const [h,m]=S.clock; return `${h}:${String(m).padStart(2,'0')}`; }
+function log(obj, lines){
+  if (Date.now() - lastAct > 600){ let [h,m]=S.clock; m++; if(m>=60){m=0;h++;} S.clock=[h,m]; }
+  lastAct = Date.now();
+  S.log.unshift({t:clockStr(), obj, lines});
+  renderLog();
+}
+function renderLog(){
+  const el = $('log');
+  if (!S.log.length){ el.innerHTML = '<div class="empty">在左边手机里点点看。学生每做一个动作，这里会显示后台同时写下的记录。</div>'; return; }
+  el.innerHTML = S.log.map((e,i)=>`<article class="ent ${i===0?'new':''}"><div class="eh"><span>${e.obj}</span><time>${e.t}</time></div><dl>${e.lines.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></article>`).join('');
+}
+
+/* ---------- helpers ---------- */
+let tt;
+function toast(m){ const e=$('toast'); e.innerHTML=`<i data-lucide="check-circle-2"></i><span>${m}</span>`; icons(); e.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('show'),2800); }
+function sheet(html){ $('sheet').innerHTML='<div class="grab"></div>'+html; $('sheetWrap').classList.add('open'); $('sheet').scrollTop=0; icons(); }
+function closeSheet(){ $('sheetWrap').classList.remove('open'); }
+function chips(g, arr){ return `<div class="chips">${arr.map(v=>`<button class="chip" onclick="pick(this,'${g}','${v}')">${v}</button>`).join('')}</div>`; }
+function pick(el,g,v){ S.tmp[g]=v; [...el.parentNode.children].forEach(c=>c.classList.toggle('on',c===el)); const f=window['on_'+g]; if(f) f(v); }
+function row(ic,a,b,fn){ return `<button class="row" onclick="${fn}"><div class="ic"><i data-lucide="${ic}"></i></div><div class="tx"><div class="t1">${a}</div><div class="t2">${b}</div></div><i class="chev" data-lucide="chevron-right"></i></button>`; }
+function opt(ic,a,b,fn){ return `<button class="opt" onclick="${fn}"><i data-lucide="${ic}"></i><div class="o1">${a}</div><div class="o2">${b}</div></button>`; }
+function attBtn(label){ return `<button class="btn sec" onclick="S.tmp.att=!S.tmp.att;this.textContent=S.tmp.att?'已选 1 张截图（点击取消）':'${label}'">${label}</button>`; }
+function go(tab){ if(tab!==S.tab) S.matView='main'; S.tab=tab; render(); $('scr').scrollTop=0; }
+function icon(t){ return {upload:'camera',nudge:'message-circle',goal:'graduation-cap',revise:'file-text'}[t.type]; }
+
+function pillText(t){
+  return {submitted:'已交，等老师看', promised:`你约定 ${t.promise} 前完成`, stuck:'已转给陈老师，会联系你',
+    waiting:`等出分（预计 ${t.remind}）`, planned:`计划 ${t.exam} 考试，出分后再上传`,
+    thinking:'你选择了暂缓，已告诉陈老师', done:t.doneText||'已完成'}[t.status] || '';
+}
+function pillIcon(t){ return {submitted:'hourglass',promised:'calendar-clock',stuck:'life-buoy',waiting:'hourglass',planned:'calendar-clock',thinking:'message-circle',rearrange:'hourglass',done:'check'}[t.status]; }
+function pill(t){ return `<span class="pill ${t.status==='done'?'go':''}"><i data-lucide="${pillIcon(t)}"></i>${pillText(t)}</span>`; }
+
+/* ---------- task cards ---------- */
+function times(t){
+  return `<div class="times"><div class="time"><i data-lucide="user-round"></i><span>老师希望你 <b class="mono">${t.due}</b> 前完成</span></div><div class="time off"><i data-lucide="flag"></i><span>学校截止：${t.off}</span></div></div>`;
+}
+function goalInfo(){
+  let gap = '托福成绩还没交，交了之后老师再核对';
+  if (S.score){ const T=+S.score.T; gap = T>=90 ? `托福 ${T}，已达到要求（待老师核验）` : `要求 90，你交的是 ${T}（待核验），还差约 ${90-T} 分`; }
+  return `<div class="kv"><div><span>项目</span>经济学研究科 · 2027 年 4 月入学 · B 批次</div><div><span>推荐人</span>陈老师（班主任）</div><div><span>目前差距</span>${gap}</div></div>`;
+}
+function actions(t){
+  if (t.type==='upload') return `<div class="acts"><button class="btn pri" onclick="openUpload()"><i data-lucide="upload"></i>上传成绩</button></div>`;
+  if (t.type==='nudge') return `<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn sec" onclick="nudgeDone('${t.id}')"><i data-lucide="check"></i>我做完了</button><button class="btn sec" onclick="nudgeMore('${t.id}')"><i data-lucide="calendar-clock"></i>约定完成日期</button></div>`;
+  if (t.type==='goal') return `<div class="acts three"><button class="btn sec" onclick="goalYes()"><i data-lucide="check"></i>确认报考</button><button class="btn sec" onclick="goalThink()"><i data-lucide="clock"></i>暂缓</button><button class="btn sec" onclick="goalNo()"><i data-lucide="x"></i>不报了</button></div>`;
+  if (t.type==='book') return `<div class="acts"><button class="btn pri" onclick="confirmBook()">确认时间</button></div>`;
+  if (t.type==='revise') return `<div class="acts"><button class="btn pri" onclick="openRP()"><i data-lucide="file-text"></i>看老师的 2 条意见</button></div>`;
+  return '';
+}
+function helpBtn(id){
+  return helpText[id] ? `<button class="help-link" onclick="showHelp('${id}')"><i data-lucide="help-circle"></i>不会弄？</button>` : '';
+}
+function showHelp(id){
+  sheet(`<h3 class="sh-t">怎么做</h3><p class="body">${helpText[id]}</p><button class="btn sec" onclick="closeSheet()">知道了</button>`);
+}
+const helpText = {
+  toefl:'成绩单在哪找：登录 ETS 官网的 My TOEFL Home 下载 PDF，或直接截图分数页（要能看清姓名和总分）。拍糊了可以在上传后点"重新拍一张"。',
+  rec:'推荐信原件：找写信的老师要一份签名/盖章的纸质件，交给机构统一寄送学校；暂时没有原件时，先把教授同意写信的邮件截图发给陈老师，说明进展即可。',
+  goalZ:'"确认报考""暂缓""不报"只是告诉老师你现在的想法，点一下就行，不会直接扣费；选"暂缓"以后还能再改主意。',
+  book:'这个时间是教务已经和老师约好的，你点「确认时间」就行；如果这个时间你去不了，直接告诉陈老师改期，不用自己联系老师。',
+  rp:'老师的意见在页面下方能看到；按意见改完后，在「材料」里点「上传第 4 版」，不需要新建文件，旧版本也不会丢。'
+};
+function cardInner(t){
+  let body = '';
+  if (t.type==='nudge' && ['todo','promised'].includes(t.status)) body += `<div class="bubble"><b>${t.from}</b>${t.msg}</div>`;
+  if (t.type==='goal' && t.status==='todo') body += goalInfo();
+  if (t.type==='book' && t.status==='todo') body += `<div class="after">${t.note}</div>`;
+  const active = t.status==='todo';
+  let acts = active ? actions(t) : pill(t);
+  if (t.status==='promised' && t.type==='nudge') acts += `<div class="acts"><button class="btn sec" onclick="nudgeDone('${t.id}')"><i data-lucide="check"></i>我做完了</button></div>`;
+  return `${body}${active&&t.type!=='book'?times(t):''}${acts}${active&&t.after?`<div class="after">${t.after}</div>`:''}${active?helpBtn(t.id):''}`;
+}
+function card(t, isNow){
+  const reach = !t.for.length ? t.detail : t.for.length>1 ? `这一步同时服务 ${t.for.join('、')}` : `这一步用于 ${t.for[0]}`;
+  if (!isNow){
+    return `<details class="card coll"><summary class="coll-sum"><span class="ic"><i data-lucide="${icon(t)}"></i></span><span class="coll-tx"><span class="ttl">${t.title}</span><span class="why sm">${reach}</span></span><span class="due mono">${t.due} 前</span><i class="chev" data-lucide="chevron-down"></i></summary><div class="coll-body">${cardInner(t)}</div></details>`;
+  }
+  return `<div class="card now"><div class="kicker"><i data-lucide="circle-dot"></i>现在要做</div><div class="ttl">${t.title}</div><div class="why">${reach}</div>${cardInner(t)}</div>`;
+}
+
+/* ---------- views ---------- */
+function home(){
+  const nowT = S.tasks.find(t=>t.status==='todo');
+  const yours = S.tasks.filter(t=>['todo','promised','planned'].includes(t.status));
+  const rest = yours.filter(t=>t!==nowT);
+  const others = S.tasks.filter(t=>['submitted','stuck','waiting','thinking','rearrange'].includes(t.status));
+  const done = S.tasks.filter(t=>t.status==='done');
+  let h = `<div class="hd"><div class="hello">晚上好，小李</div><div class="sub">12 月 13 日 · ${yours.length?`有 ${yours.length} 件事等你`:'现在没有要你做的事'}</div></div>`;
+  h += nowT ? card(nowT,true) : `<div class="card now"><div class="kicker"><i data-lucide="check"></i>现在没有要你做的事</div><div class="ttl">各项都在推进，需要你的时候会通知你</div><div class="why">等老师、等学校的事项在下面能看到进度。</div></div>`;
+  if (rest.length){
+    h += `<div class="sec-h">接下来 · ${rest.length}</div>` + rest.map(t=>card(t,false)).join('');
+  }
+  if (others.length){
+    h += `<div class="sec-h">等别人的 · ${others.length}</div>` + others.map(t=>`<div class="row" style="cursor:default"><div class="ic"><i data-lucide="${pillIcon(t)}"></i></div><div class="tx"><div class="t1">${t.title}</div><div class="t2">${pillText(t)}</div></div></div>`).join('');
+  }
+  if (done.length) h += `<div class="sec-h">已完成 · ${done.length}</div>` + done.map(t=>`<div class="row" style="cursor:default"><div class="ic"><i data-lucide="check"></i></div><div class="tx"><div class="t1">${t.title}</div><div class="t2">${pillText(t)}</div></div></div>`).join('');
+  return h;
+}
+
+function schoolData(){
+  const tf=task('toefl'), rec=task('rec'), rp=task('rp');
+  const tfWait = tf.status==='submitted';
+  const recMap = {
+    todo:['需要你告诉陈老师推荐信的进展。原件要在截止前寄到学校（以到达为准），机构收件检查后帮你寄出。','在等：你'],
+    promised:[`你约定 ${rec.promise} 前搞定推荐信。`,'在等：你'],
+    stuck:['你说遇到了困难，陈老师会联系你。','在等：陈老师'],
+    submitted:['你说推荐信搞定了，等陈老师确认。','在等：陈老师']};
+  const rm = recMap[rec.status] || recMap.todo;
+  const tfText = tfWait ? '你已交托福成绩单，等陈老师核验。核验后老师会告诉你怎么把成绩送到学校。'
+    : tf.status==='planned' ? `你计划 ${tf.exam} 考托福，出分后上传。`
+    : tf.status==='waiting' ? `你在等托福出分（预计 ${tf.remind}）。` : '需要你上传托福成绩单。';
+  const submitTxt = '材料都准备好后，你在学校网站上提交。材料齐了不等于已提交，提交后把回执截图交给老师。';
+  const examTxt = '学校还没公布考试日期。';
+  const X = {name:'X 大学', sub:'经济学研究科 · 2027 年 4 月入学 · A 批次', dead:'出愿截止 '+xd(), st:[
+    {l:'资格预审',s:'done',d:'学校 11/28 通过了你的资格预审。'},
+    {l:'送分',s:'now',d:tfText,w:tfWait?'在等：陈老师':'在等：你'},
+    {l:'推荐信',s:'todo',d:rm[0],w:rm[1]},
+    {l:'网上提交',s:'todo',d:submitTxt},
+    {l:'考试',s:'wait',d:examTxt,w:'在等：学校公布'},
+    {l:'结果',s:'todo',d:'考试后记录结果。'}],
+    here: '现在这一站：送分 · ' + (tfWait ? '你已交，等陈老师核验' : tf.status==='todo' ? '需要你上传托福成绩单' : tfText), hereWait: tfWait};
+  const rpTxt = S.finalConfirmed ? '你已确认最终稿，等教务最后核对。' : rp.status==='submitted' ? (S.finalOk?'王老师通过了第 4 版，等你确认最终稿。':'第 4 版已交，等王老师看。') : '需要你按王老师的 2 条意见修改第 3 版。';
+  const Y = {name:'Y 大学', sub:'经济学研究科 · 2027 年 4 月入学 · 一般选拔', dead:'出愿截止 1/17', st:[
+    {l:'条件核对',s:'done',d:'Y 大学不需要资格预审，陈老师已核对过你的条件。'},
+    {l:'计划书',s:'now',d:rpTxt,w:rp.status==='todo'?'在等：你':'在等：老师'},
+    {l:'网上提交',s:'todo',d:submitTxt},
+    {l:'考试',s:'wait',d:examTxt,w:'在等：学校公布'},
+    {l:'结果',s:'todo',d:'考试后记录结果。'}],
+    here:'现在这一站：研究计划书 · '+rpTxt, hereWait: rp.status!=='todo', note:'Y 大学不要求邮寄原件，所以这条线上没有这一站。'};
+  const Z = {name:'Z 大学', sub:'经济学研究科 · 2027 年 4 月入学 · B 批次', dead:'出愿截止 1/24'};
+  if (S.z==='declined'){ Z.declined = `你选择了不报 Z 大学（${S.zReason}）。改主意的话，告诉陈老师就行。`; }
+  else {
+    const c = S.z==='confirmed';
+    Z.dashed = !c;
+    Z.st = [
+      {l:'你决定',s:c?'done':'now',d:c?'你已确认报考。':'老师推荐了 Z 大学，等你决定报不报。推荐不等于你已经决定。',w:c?'':'在等：你'},
+      {l:'条件核对',s:c?'now':'todo',d:'老师核对你的成绩和条件是否满足 Z 大学的要求。',w:c?'在等：陈老师':''},
+      {l:'材料',s:'todo',d:'Z 大学可以复用研究计划书基础稿，另外要按 Z 大学的格式出校版。'},
+      {l:'网上提交',s:'todo',d:submitTxt},
+      {l:'考试',s:'wait',d:examTxt,w:'在等：学校公布'},
+      {l:'结果',s:'todo',d:'考试后记录结果。'}];
+    Z.here = c ? '现在这一站：条件核对 · 陈老师在核对，你暂时不用做什么' : '老师推荐，等你决定。线是虚的，表示还没确定要报。';
+    Z.hereWait = c;
+    if (!c && task('goalZ').status==='todo') Z.cta = `<button class="btn sec" style="margin-top:var(--yuxi-space-3)" onclick="go('home')">去决定</button>`;
+  }
+  return [X,Y,Z];
+}
+function schools(){
+  const D = schoolData();
+  let h = `<div class="hd"><div class="hello">我的学校</div><div class="sub">每所学校一条线，亮着的那一站就是现在。点站点看说明。</div></div>`;
+  D.forEach((s,si)=>{
+    h += `<div class="card"><div class="sch-h"><div><div class="ttl">${s.name}</div><div class="why">${s.sub}</div></div><div class="dead mono">${s.dead}</div></div>`;
+    if (s.declined){ h += `<div class="here wait">${s.declined}</div></div>`; return; }
+    h += `<div class="line ${s.dashed?'dashed':''}">${s.st.map((x,ti)=>`<button class="st ${x.s}" onclick="openSt(${si},${ti})"><span class="d"></span><span class="l">${x.l}</span></button>`).join('')}</div>`;
+    h += `<div class="here ${s.hereWait?'wait':''}">${s.here}</div>${s.cta||''}${s.note?`<div class="after">${s.note}</div>`:''}</div>`;
+  });
+  h += `<div class="after" style="margin:var(--yuxi-space-1) var(--yuxi-space-1) var(--yuxi-space-2)">灰色虚线圈：在等别人（学校或老师），不是你没做。</div>`;
+  h += `<details class="term-help"><summary>不懂"送分""核验"这些词？点开看</summary><div class="term-list">
+    <div><b>资格预审</b>学校先看你基本条件够不够格，还没涉及具体材料。</div>
+    <div><b>送分</b>把你的语言考试成绩正式交给学校。</div>
+    <div><b>核验</b>老师确认你交的材料、成绩没问题。</div>
+    <div><b>出愿</b>正式向学校递交入学申请（"出愿截止"＝申请截止）。</div>
+  </div></details>`;
+  return h;
+}
+function openSt(si,ti){
+  const sc = schoolData()[si], st = sc.st[ti];
+  sheet(`<h3 class="sh-t">${sc.name} · ${st.l}</h3><p class="sh-s">${sc.sub}</p><p class="body">${st.d}</p>${st.w?`<span class="pill">${st.w}</span>`:''}`);
+}
+
+function classes(){
+  const H=S.hours, total=H.bought+H.gift, r=remain(), pct=x=>(x/total*100)+'%';
+  let h = `<div class="hd"><div class="hello">我的课</div><div class="sub">时间按你所在地显示（北京时间）</div></div>
+  ${task('book').status==='todo'?`<div class="card"><div class="t1">12/19 周六 14:00–15:00 · 王老师</div><div class="t2">研究计划书 · 线上</div><span class="pill"><i data-lucide="circle-dot"></i>等你确认，在「下一步」里确认</span></div>`:''}
+  <div class="sec-h">已预约</div>`;
+  h += S.bookings.map((b,i)=>`<div class="card bk"><div class="bk-l"><div class="mono bk-d">${b.d.split(' ')[0]}</div><div>${b.d.split(' ')[1]}</div><div class="mono">${b.t}</div></div><div><div class="t1">${b.what}</div><div class="t2">${b.who} · 线上</div></div></div>`).join('');
+  h += `<div class="sec-h">上完的课</div><div class="card"><div class="t1">12/11 周五 · 王老师 · 老师反馈</div><div class="why">内容：研究计划书第二章<br>作业：改研究动机部分</div></div>`;
+  h += `<div class="sec-h">班课视频课件（你有权益的科目）</div>` + row('play','经济学基础班 · 12/12 课次','视频课件',"toast('演示：打开视频课件')") + row('play','经济学基础班 · 12/05 课次','视频课件',"toast('演示：打开视频课件')");
+  return h;
+}
+
+function schoolVers(){
+  const s=['X 大学','Y 大学']; if (S.z==='confirmed') s.push('Z 大学');
+  return `<div class="subv">${s.map(n=>`<div><span>${n}版</span><span>还没开始</span></div>`).join('')}</div>`;
+}
+function materials(){
+  if (S.matView==='rp') return rpView();
+  const last = S.versions[S.versions.length-1];
+  let h = `<div class="hd"><div class="hello">材料</div><div class="sub">几所学校共用的基础稿只有一份，各校版本在它下面</div></div>`;
+  h += `<div class="sec-h">多校共用</div>` + row('file-text',`研究计划书 · 基础稿 · 第 ${last.v} 版`,`X、Y 共用 · ${last.st}`,'openRP()') + schoolVers();
+  h += `<div class="sec-h">学校专属</div><div class="row dim"><div class="ic"><i data-lucide="file"></i></div><div class="tx"><div class="t1">志望理由书 · X 大学</div><div class="t2">还没开始</div></div></div>`;
+  return h;
+}
+function me(){
+  let h = `<div class="hd"><div class="hello">我</div></div>`;
+  h += `<div class="card svc"><div><span>姓名</span><span>小李</span></div><div><span>学段</span><span>大学院</span></div><div><span>所属机构</span><span>示例教育</span></div></div>`;
+  h += `<div class="sec-h">我的服务范围</div><div class="card svc"><div><span>一对一指导</span><span class="mono">28 小时 · 至 2027/10/31</span></div><div><span>一对一指导（赠送）</span><span class="mono">2 小时 · 至 2027/10/31</span></div><div><span>经济学基础班</span><span>至 2027/03</span></div><div><span>出愿服务</span><span>X 大学、Y 大学（2 所）</span></div></div>`;
+  return h;
+}
+function fbItem(i,txt){
+  return `<div class="row" style="cursor:default"><div class="ic"><i data-lucide="message-square"></i></div><div class="tx"><div class="t1">${txt}</div></div></div>`;
+}
+function rpView(){
+  let h = `<button class="back" onclick="S.matView='main';render()"><i data-lucide="chevron-left"></i>材料</button>
+  <div class="hd" style="padding-top:var(--yuxi-space-2)"><div class="hello" style="font-size:var(--yuxi-text-xl)">研究计划书</div><div class="sub">基础稿 · X 大学、Y 大学共用</div></div>
+  <div class="sec-h">王老师对第 3 版的意见</div>${fbItem(0,'第二章研究动机太泛，补一个你实习中遇到的具体问题。')}${fbItem(1,'参考文献统一成 APA 格式，并补 2 篇 2020 年以后的文献。')}
+  <div class="sec-h">各校版本</div>${schoolVers()}
+  <div class="sec-h">基础稿版本</div><div class="card">${[...S.versions].reverse().map(v=>`<div class="ver"><span class="mono">第 ${v.v} 版</span><span class="mono">${v.d}</span><span class="vst">${v.st}</span></div>`).join('')}</div>`;
+  if (S.versions.length<4) h += `<button class="btn pri" onclick="uploadV4()"><i data-lucide="upload"></i>上传第 4 版</button><div class="after">新版本不会覆盖旧版本，老师的意见都会留着。</div>`;
+  else if (!S.finalOk) h += `<div class="note"><i data-lucide="hourglass"></i>第 4 版已交，等王老师看。老师通过后，你在这里确认最终稿。</div><button class="btn ghost" onclick="demoApprove()">演示：让王老师通过第 4 版</button>`;
+  else if (!S.finalConfirmed) h += `<button class="btn pri" onclick="finalConfirm()"><i data-lucide="badge-check"></i>确认第 4 版为最终稿</button>`;
+  else h += `<div class="note"><i data-lucide="lock"></i>第 4 版已锁定为最终稿，等教务做最后核对。之后再上传会存成新版本，不影响这份稿。</div>`;
+  return h;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const view = {home, schools, classes, materials, me}[S.tab]();
+  $('scr').innerHTML = view;
+  const yours = S.tasks.filter(t=>['todo','promised','planned'].includes(t.status)).length;
+  const T = [['home','list-checks','下一步'],['schools','route','我的学校'],['classes','book-open','我的课'],['materials','files','材料'],['me','user-round','我']];
+  $('tabbar').innerHTML = T.map(([k,ic,l])=>`<button class="tab ${S.tab===k?'on':''}" onclick="go('${k}')"><i data-lucide="${ic}"></i>${l}${k==='home'&&yours?`<span class="dot">${yours}</span>`:''}</button>`).join('');
+  $('clock').textContent = clockStr();
+  icons();
+}
+
+/* ---------- upload score ---------- */
+function openUpload(){ scoreForm(); }
+function scoreForm(){
+  S.tmp={att:false};
+  sheet(`<h3 class="sh-t">上传托福成绩单</h3><p class="sh-s">拍照或选图片，系统自动识别分数，你核对一下就行</p>
+  <button class="btn sec" id="scoreShotBtn" onclick="scoreShot()"><i data-lucide="camera"></i>拍照 / 选择成绩单图片</button>
+  <div id="ocrWrap"></div>
+  ${helpBtn('toefl')}`);
+}
+function scoreShot(){
+  const b=$('scoreShotBtn'); if(b){ b.disabled=true; b.innerHTML='<i data-lucide="loader-2"></i>识别中…'; icons(); }
+  setTimeout(()=>{
+    S.tmp.att=true;
+    $('ocrWrap').innerHTML = `
+    <div class="note"><i data-lucide="check-circle-2"></i>已自动识别，请核对，不对可以直接改</div>
+    <div class="fields">
+      <div class="field wide"><label>考试</label><input value="TOEFL iBT" readonly></div>
+      <div class="field wide"><label>考试日</label><input id="sD" value="2026/12/05"></div>
+      <div class="field"><label>阅读</label><input id="sR" value="23" inputmode="numeric" oninput="sumS()"></div>
+      <div class="field"><label>听力</label><input id="sL" value="22" inputmode="numeric" oninput="sumS()"></div>
+      <div class="field"><label>口语</label><input id="sS" value="21" inputmode="numeric" oninput="sumS()"></div>
+      <div class="field"><label>写作</label><input id="sW" value="22" inputmode="numeric" oninput="sumS()"></div>
+      <div class="field wide"><label>总分</label><input id="sT" value="88" readonly></div>
+      <div class="field wide"><label>出分日</label><input id="sO" value="2026/12/12"></div>
+    </div>
+    <div class="note"><i data-lucide="info"></i>陈老师核验之前，这个成绩不会用来判断你能不能报某所学校。</div>
+    <button class="btn ghost" onclick="scoreShot()">识别不准？重新拍一张</button>
+    <button class="btn pri" onclick="submitScore()"><i data-lucide="check"></i>提交</button>`;
+    icons();
+  }, 600);
+}
+function sumS(){ const v=['sR','sL','sS','sW'].map(i=>parseInt($(i).value)||0); $('sT').value=v.reduce((a,b)=>a+b,0); }
+function submitScore(){
+  if(!S.tmp.att) return toast('请附上成绩单'); const g=i=>$(i).value; const sc={R:g('sR'),L:g('sL'),S:g('sS'),W:g('sW'),T:g('sT'),D:g('sD'),O:g('sO')};
+  S.score=sc; task('toefl').status='submitted';
+  log('成绩记录 · 新增',[['考试',`TOEFL iBT · ${sc.D}`],['分数',`${sc.T}（R${sc.R} L${sc.L} S${sc.S} W${sc.W}）`],['状态','已取得 · 待核验'],['核验人','陈老师（班主任）'],['资格判断','核验前不参与'],['出分日',sc.O],['证明文件','成绩单 1 份']]);
+  log('任务 · 上传托福成绩单',[['主状态','进行中 → 待检查'],['检查人','陈老师'],['关联计划','X 大学、Y 大学（共用任务）'],['完成条件','检查人确认；学生不能自行完成']]);
+  closeSheet(); toast('已交，等陈老师核验。下一件事已经排上来了'); render();
+}
+/* ---------- nudge ---------- */
+function nudgeDone(id){
+  S.tmp={att:false};
+  sheet(`<h3 class="sh-t">告诉陈老师：推荐信搞定了</h3><p class="sh-s">附一张截图更好，比如教授答应写推荐信的邮件</p>${attBtn('添加截图（可选）')}
+  <div class="note"><i data-lucide="info"></i>提交后，由陈老师确认才算完成。</div><button class="btn pri" onclick="confirmNudgeDone('${id}')">提交</button>`);
+}
+function confirmNudgeDone(id){
+  const t=task(id); const att=S.tmp.att; t.status='submitted';
+  log('催办事件 · 学生答复',[['事项','推荐信进展'],['答复','已完成'],['凭证',att?'截图 1 张':'无（学生口述）'],['渠道','学生端']]);
+  log('任务 · 推荐信',[['主状态','进行中 → 待检查'],['检查人','陈老师'],['说明',att?'凭证待检查人核对':'无凭证，检查人可要求补证']]);
+  closeSheet(); toast('已告诉陈老师，等他确认'); render();
+}
+function nudgeMore(id){
+  S.tmp={};
+  sheet(`<h3 class="sh-t">约定完成日期</h3><p class="sh-s">你承诺哪天前完成？</p>${chips('pd',['12/20','12/24','12/28'])}
+  <div class="note red"><i data-lucide="flag"></i>X 大学的截止（${xd()}）不会因此改变。</div><button class="btn pri" onclick="confirmMore('${id}')">告诉陈老师</button>`);
+}
+function confirmMore(id){
+  if(!S.tmp.pd) return toast('先选一个日期');
+  const t=task(id); t.status='promised'; t.promise=S.tmp.pd;
+  log('催办事件 · 学生答复',[['事项','推荐信进展'],['答复','需要更多时间'],['承诺日',t.promise],['下次跟进',`${t.promise}（陈老师）`],['内部期限','12/16 保留，逾期标记不抹掉'],['官方截止',`${xd()} 不变`]]);
+  closeSheet(); toast(`已告诉陈老师，你约定 ${t.promise} 前完成`); render();
+}
+/* ---------- goal ---------- */
+function goalYes(){
+  sheet(`<h3 class="sh-t">确认报考 Z 大学？</h3><p class="sh-s">经济学研究科 · 2027 年 4 月入学 · B 批次</p>
+  <div class="note"><i data-lucide="info"></i>确认后，老师会为你建 Z 大学的准备计划。如果涉及费用变化，老师会单独和你核对，这里不会扣费。</div>
+  <button class="btn pri" onclick="confirmGoal()"><i data-lucide="check"></i>确认报考</button>`);
+}
+function confirmGoal(){
+  S.z='confirmed'; const t=task('goalZ'); t.status='done'; t.doneText='你已确认报考';
+  log('目标确认 · Z 大学',[['推荐人','陈老师'],['学生确认','确认报考'],['确认方式','学生端点击'],['确认时间',`2026-12-13 ${clockStr()}`],['费用','如有变化另行核对'],['下一步','负责人建逐校计划']]);
+  closeSheet(); toast('已确认。老师会开始准备 Z 大学的计划'); render();
+}
+function reasonSheet(title,fn){
+  S.tmp={reason:''};
+  sheet(`<h3 class="sh-t">${title}</h3><p class="sh-s">选一个原因，陈老师会看到；选"其他"可以再补充说明</p>
+  ${chips('reason',['价格','时间精力','没把握','家人意见','其他'])}
+  <div class="field" id="reasonOther" style="display:none;margin-top:var(--yuxi-space-2)"><input id="rsIn" style="font-family:var(--yuxi-font-sans)" placeholder="说说具体原因"></div>
+  <button class="btn pri" style="margin-top:var(--yuxi-space-4)" onclick="${fn}()">告诉陈老师</button>`);
+}
+function on_reason(v){
+  const el = $('reasonOther'); if (el) el.style.display = v==='其他' ? '' : 'none';
+}
+function goalThink(){ reasonSheet('Z 大学先暂缓决定','confirmThink'); }
+function confirmThink(){
+  const r = S.tmp.reason==='其他' ? ($('rsIn')?$('rsIn').value.trim():'') : S.tmp.reason;
+  if(!r) return toast('请选一个原因');
+  const t=task('goalZ'); t.status='thinking';
+  log('目标确认 · 暂缓',[['项目','Z 大学 B 批次'],['推荐人','陈老师'],['暂缓原因',r],['确认方式','学生端'],['时间',`2026-12-13 ${clockStr()}`],['计划状态','保持候选']]);
+  closeSheet(); toast('已告诉陈老师'); render();
+}
+function goalNo(){ reasonSheet('不报 Z 大学','confirmNo'); }
+function confirmNo(){
+  const r = S.tmp.reason==='其他' ? ($('rsIn')?$('rsIn').value.trim():'') : S.tmp.reason;
+  if(!r) return toast('请选一个原因');
+  S.z='declined'; S.zReason=r; const t=task('goalZ'); t.status='done'; t.doneText='你选择了不报';
+  log('目标确认 · 拒绝',[['项目','Z 大学 B 批次'],['推荐人','陈老师'],['拒绝原因',r],['确认方式','学生端'],['时间',`2026-12-13 ${clockStr()}`],['记录','保留推荐和拒绝历史']]);
+  closeSheet(); toast('已告诉陈老师'); render();
+}
+
+/* ---------- material ---------- */
+function openRP(){ S.tab='materials'; S.matView='rp'; render(); $('scr').scrollTop=0; }
+function uploadV4(){
+  S.versions[2].st='老师已反馈'; S.versions.push({v:4,d:'12/13',st:'已交，等王老师看'});
+  const t=task('rp'); t.status='submitted';
+  log('材料版本 · 研究计划书第 4 版',[['文件','研究计划书_v4.docx'],['类型','基础稿（X、Y 共用）'],['第 3 版','保留，含老师 2 条意见'],['任务','进行中 → 待检查（王老师）']]);
+  toast('第 4 版已交，等王老师看'); render();
+}
+function demoApprove(){
+  S.finalOk=true; S.versions[3].st='王老师已通过';
+  log('专业意见 · 王老师',[['版本','研究计划书第 4 版'],['结论','通过'],['下一步','学生确认最终稿 → 教务核对']]);
+  toast('王老师通过了，可以确认最终稿'); render();
+}
+function finalConfirm(){
+  sheet(`<h3 class="sh-t">确认最终稿</h3><p class="sh-s">研究计划书第 4 版</p>
+  <label class="row" style="cursor:pointer"><input type="checkbox" id="ok1" style="width:18px;height:18px;accent-color:var(--yuxi-primary)"><div class="tx"><div class="t1">我确认里面的本人信息都是真实的</div></div></label>
+  <div class="note"><i data-lucide="lock"></i>确认后这一版会锁定。之后再上传会存成新版本，不会覆盖它。</div>
+  <button class="btn pri" onclick="doFinal()">确认为最终稿</button>`);
+}
+function doFinal(){
+  if(!$('ok1').checked) return toast('请先勾选确认本人信息');
+  S.finalConfirmed=true; S.versions[3].st='你已确认为最终稿';
+  const t=task('rp'); t.status='done'; t.doneText='最终稿已确认，等教务核对';
+  log('最终稿 · 学生确认',[['版本','第 4 版（锁定）'],['学生确认','本人信息无误'],['专业意见','王老师已通过（单独记录）'],['教务核对','待做（单独记录）'],['之后上传','存为新版本，不覆盖此稿']]);
+  closeSheet(); toast('已确认最终稿，等教务最后核对'); render();
+}
+
+/* ---------- classes ---------- */
+function confirmBook(){
+  const bt=task('book'); bt.status='done'; bt.doneText='你已确认 12/19 14:00'; S.bookings.push({d:'12/19 周六',t:'14:00–15:00',who:'王老师',what:'研究计划书',st:'已预约'}); S.hours.booked++;
+  log('课次 · 一对一预约',[['老师','王老师'],['内容','研究计划书'],['时间','12/19 14:00–15:00'],['时区','学生 Asia/Shanghai · 老师端按 Asia/Tokyo 显示'],['协调','教务（已查老师、学生冲突）'],['学生确认',`学生端 ${clockStr()}`]]);
+  log('权益 · 预约占用',[['一对一课时','占用 +1 小时（不是扣减）'],['可用量',`${remain()} 小时`],['扣减时机','讲师课后提交、教务确认后写使用流水']]);
+  toast('已确认。上完课教务确认后才扣课时'); render();
+}
+
+/* ---------- results ---------- */
+/* ---------- school change ---------- */
+
+function resetDemo(){ S=T0(); closeSheet(); render(); renderLog(); $('scr').scrollTop=0; }
+
+render(); renderLog();
+</script>
+
+
+</body></html>
