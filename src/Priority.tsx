@@ -1,6 +1,6 @@
 import { ArrowRight, CheckCircle2, CircleHelp, Clock3, Flag } from "lucide-react";
 import {
-  actorName, current, dateText, dayName, lookup, roles, schoolNames, waiting, type Job,
+  actorName, current, dateText, dayName, lookup, roles, schoolNames, upcoming, waiting, type Job,
 } from "./model";
 import { description, icons, Seal, taskLabel, useDesk, verb } from "./ui";
 import { academic, overdue } from "./overview";
@@ -58,7 +58,7 @@ function Context({ t }: { t: Job }) {
     facts = [["服务", p.service], ["申请内容", t.title + " " + (t.value || "")]];
   } else if (t.kind === "委托") {
     title = "本次委托";
-    facts = [["交付状态", t.stage], ["授权资料", t.versions.at(-1)?.name || "暂无附件"]];
+    facts = [["交付状态", t.stage], ["授权资料", t.versions.filter((v) => v.by !== "resource").at(-1)?.name || "暂无附件"]];
   } else if (t.kind === "答疑") {
     title = "答疑记录";
     facts = [["问题编号", t.id], ["处理阶段", t.stage], ["已有记录", t.events.length + " 条"]];
@@ -95,10 +95,14 @@ export function Priority({ compact = false }: { compact?: boolean }) {
     );
   }
   const handoff = waiting(t, r);
+  const future = upcoming(d, t);
   const action = handoff
     ? t.promise ? "安排跟进" : "提醒" + actorName(d, t.actor, t.sid)
-    : verb(t, r);
-  const status = overdue(t, d.day)
+    : t.stage === "待上课" && !future && r === "teacher" ? "填写课后反馈" : verb(t, r);
+  const status = t.course && t.stage === "待上课" ? dateText(t.course.slot) + "上课"
+    : t.stage === "待确认时间" ? dateText(t.due) + "前确认"
+    : student && t.stage === "已约定" ? "等原件"
+    : overdue(t, d.day)
     ? "已逾期"
     : handoff
       ? "今日跟进"
@@ -113,7 +117,7 @@ export function Priority({ compact = false }: { compact?: boolean }) {
     <section className={compact ? "priority-line" : "hero"}>
       <div className="copy">
         <div className="meta">
-          <span><Flag size={14} fill="currentColor" />优先处理</span>
+          <span><Flag size={14} fill="currentColor" />{future ? "下一节课" : "优先处理"}</span>
           <em /><Clock3 size={16} />{status}
         </div>
         <h2>{taskLabel(d, t, r)}</h2>

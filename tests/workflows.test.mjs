@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  dayName,
+  setOperator,
+  signedBy,
+  faculty,
   seed,
   lookup,
   taskBy,
@@ -21,6 +25,11 @@ import {
   confirmProof,
   closeProject,
 } from "../src/model.ts";
+
+import {
+  answerInvite, bookingConflicts, classIssue, classReady, firstContact, followLimits,
+  invite, materialFile, materialsOpen, parseStudents, restore, review,
+} from "../src/workflow.ts";
 
 const sid = "S-0001";
 test("改期未确认前保留原占用，确认后释放原时段且余额不变", () => {
@@ -214,4 +223,146 @@ test("A16 · 未核验的结果不能结项，单校结束不影响其他学校�
   assert.equal(job("推荐信").stage, "已取消");
   assert.deepEqual(balance(s, student), before);
   assert(student.active);
+});
+
+test("F11 · 日本当地课次按日期计算星期，跨月跨年一致", () => {
+  assert.equal(dayName("2026-12-16T19:00"), "星期三");
+  assert.equal(dayName("2026-12-31T23:00"), "星期四");
+  assert.equal(dayName("2027-01-01T00:00"), "星期五");
+  assert.equal(dayName("2027-02-01"), "星期一");
+});
+
+test("F02 / F03 / F19 · 草稿不计到期，交接接收前不计入在读", () => {
+  const { s } = initial();
+  const p = s.people.find((p) => !p.active);
+  const j = create(s, p.id, "交接", "草稿", "consult", "草稿", "", { private: true });
+  assert(!inbox(s, "consult", sid).includes(j));
+  assert(!canSee(j, "supervisor", sid, s));
+  route(s, j, "consult", "supervisor", "待接收", "请接收", false);
+  assert(inbox(s, "supervisor", sid).includes(j));
+  assert(!canPerson("supervisor", p));
+  p.active = true;
+  route(s, j, "supervisor", "supervisor", "已完成", "已接收", false);
+  assert(!inbox(s, "supervisor", sid).includes(j));
+  assert(canPerson("supervisor", p));
+});
+
+test("F04 / F07 · 推荐信已约定，逾期天数分别对照原计划和有效院校", () => {
+  const { s, job } = initial();
+  const t = job("推荐信");
+  promiseDate(s, t, "2026-12-18");
+  assert.equal(t.stage, "已约定");
+  assert.equal(t.due, "2026-12-16");
+  assert.equal(t.follow.on, s.day);
+  assert.deepEqual(followLimits(s, t, "2027-01-11").map((x) => x.late), [26, 1]);
+  assert.deepEqual(followLimits(s, t, "2026-12-16").map((x) => x.late), [0, 0]);
+  t.stage = "待回复";
+  restore(s);
+  assert.equal(t.stage, "已约定");
+  assert.equal(inbox(s, "student", sid).filter((a) => a.id === t.id).length, 1);
+});
+
+test("F05 / F06 · 约定转单去重，学生只能看到邀约，回复后仍需提交测评结果", () => {
+  const { s, student } = initial();
+  student.promise = "入班测评";
+  student.paid = "已结清";
+  const first = firstContact(s, student, "supervisor", [student.promise, student.promise]);
+  assert.match(first.note, /入班测评/);
+  assert.doesNotMatch(first.note, /已结清/);
+  const tasks = s.jobs.filter((t) => t.title === "入班测评");
+  assert.equal(tasks.length, 1);
+  const source = tasks[0];
+  const t = invite(s, source, "head", "明早十点可以吗", "2026-12-14");
+  assert.equal(invite(s, source, "head", "重复邀约", s.day), undefined);
+  assert.equal(t.source, source.id);
+  assert.equal(t.follow.on, "2026-12-14");
+  assert(!canSee(source, "student", sid, s));
+  assert(!canSee(t, "student", "S-0002", s));
+  assert(inbox(s, "student", sid).includes(t));
+  assert(!inbox(s, "head", sid).includes(source));
+  s.day = "2026-12-14";
+  assert(inbox(s, "head", sid).includes(t));
+  assert.equal(answerInvite(s, t, "可以参加"), source);
+  assert.equal(source.stage, "待处理");
+  assert(inbox(s, "head", sid).includes(source));
+  assert(!inbox(s, "student", sid).includes(t));
+  assert.equal(t.follow, undefined);
+  assert.match(source.events[0].text, /可以参加/);
+  assert.equal(answerInvite(s, t, "重复回复"), undefined);
+});
+
+test("F09 / F27 · 科目与期限必须明确，冲突只列出实际占用者", () => {
+  const { s, student } = initial();
+  const day = "2026-12-19";
+  assert.equal(classIssue(student, "经济学", day), "");
+  assert(classIssue(student, "计算机", day));
+  assert(classIssue({ ...student, discipline: undefined }, "经济学", day));
+  assert(classIssue({ ...student, serviceUntil: "" }, "经济学", day));
+  assert(classIssue(student, "经济学", "2028-01-01"));
+  assert.deepEqual(bookingConflicts(s, [sid], day + "T14:00", "线上"), ["王老师", "小李"]);
+  assert.deepEqual(bookingConflicts(s, ["S-0002"], day + "T14:00", "线上"), ["王老师"]);
+  assert.deepEqual(bookingConflicts(s, [sid], day + "T16:00", "线上"), []);
+  s.faculty = { ...faculty(s), hours: ["10:00"] };
+  assert.deepEqual(bookingConflicts(s, [sid], day + "T16:00", "线上"), ["王老师未开放"]);
+});
+
+test("F12 / F13 · 审稿优先于未来课，文字、修订附件和再次退回保留各自署名", () => {
+  const { s, job } = initial();
+  const t = job("计划书");
+  t.versions.push({ by: "student", name: "原稿", text: "学生原文", day: s.day });
+  const originals = structuredClone(t.versions);
+  route(s, t, "student", "teacher", "待专业反馈", "提交第 4 版");
+  assert.equal(inbox(s, "teacher", sid)[0].id, t.id);
+  review(s, t, "意见一");
+  assert.deepEqual(t.versions, originals);
+  review(s, t, "意见二", { name: "修订稿", by: "teacher", day: s.day });
+  review(s, t, "退回意见");
+  assert.deepEqual(t.versions.slice(0, 4), originals);
+  assert.equal(t.versions[4].by, "teacher");
+  assert.deepEqual(t.reviews.slice(-3).map((v) => v.version), [4, 4, 5]);
+  assert.equal(t.reviews.at(-2).revision, 5);
+  assert(t.reviews.every((v) => v.by === "teacher"));
+  assert.match(t.events[0].text, /退回意见/);
+});
+
+test("F15 · 导入跳过表头，区分缺列、多列、批内及库内重复，重导幂等", () => {
+  const { s } = initial();
+  const raw = ["学生编号\t姓名\t学段方向", "S-0811,小魏,学部", "S-0811,小吴,本科",
+    "S-0001,小李,大学院", "S-0812,,文科", "S-0813,小钱,学部,备注", "\t小林\t大学院"].join("\n");
+  const rows = parseStudents(s, raw);
+  assert(rows[0].header);
+  assert.deepEqual(rows.slice(1).map((a) => a.error), ["", "批内编号重复", "库内编号重复", "缺少姓名", "多出 1 列", "缺少学生编号"]);
+  s.people.push({ id: "S-0811" });
+  assert.equal(parseStudents(s, raw).filter((a) => !a.header && !a.error).length, 0);
+});
+
+test("F17 · 李老师以大教务身份验收，任务、总记录与消息保留实际经办人", () => {
+  const { s } = initial();
+  const t = s.jobs.find((a) => a.kind === "委托");
+  route(s, t, "resource", "senior", "待验收", "回传", false);
+  setOperator(s, "dual");
+  route(s, t, "senior", "senior", "已完成", "验收");
+  for (const e of [s.log[0], t.events[0]]) {
+    assert.equal(e.owner, "senior");
+    assert.equal(e.by, "senior");
+    assert.equal(signedBy(s, e, t.sid), "李老师（以大教务身份）");
+  }
+  assert.equal(s.messages.at(-1).operator, "dual");
+  const next = structuredClone(s);
+  record(next, "senior", "另一次操作");
+  assert.equal(signedBy(next, next.log[0], sid), "林老师");
+});
+
+test("F31 · 班课视频和课件分别核对，资料到期后限制访问", () => {
+  const { s, job, student } = initial();
+  const t = job("班课");
+  assert(!classReady(t));
+  t.versions.push({ name: "讲义", material: "课件" });
+  assert(!classReady(t));
+  assert(!materialFile(t, "视频"));
+  t.versions.push({ name: "录像", material: "视频" });
+  assert(classReady(t));
+  assert(materialsOpen(s, student));
+  s.day = "2028-01-01";
+  assert(!materialsOpen(s, student));
 });

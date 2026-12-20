@@ -5,8 +5,8 @@
     sans-serif;
   color: #262731;
   background: #f8f8fa;
-  --red: #e74537;
-  --muted: #787d89;
+  --red: #cb392d;
+  --muted: #606675;
   --line: #ececf0;
   font-size: 15px;
 }
@@ -63,7 +63,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus,
 textarea:focus {
-  outline: 3px solid #efa596;
+  outline: 3px solid #b44131;
   outline-offset: 2px;
 }
 svg {
@@ -192,7 +192,7 @@ b {
 }
 .date {
   gap: 9px;
-  color: #737782;
+  color: #636877;
   font-size: 15px;
 }
 .columns {
@@ -239,7 +239,7 @@ b {
 }
 .meta span {
   gap: 6px;
-  color: #df4230;
+  color: #a42b20;
   background: #ffdfd2;
   border-radius: 8px;
   padding: 5px 10px;
@@ -283,7 +283,7 @@ b {
 }
 .primary:hover {
   color: white;
-  background: #d8382a;
+  background: #b62e22;
 }
 .hero .primary {
   font-size: 16px;
@@ -305,7 +305,7 @@ b {
   gap: 10px;
 }
 .count {
-  color: #777c88;
+  color: #5d6372;
   font-size: 14px;
   font-weight: 600;
   min-width: 25px;
@@ -467,11 +467,12 @@ small {
 }
 .soft {
   background: #fff1ee;
-  color: #e04437;
+  color: #b83227;
   width: 100%;
   border: 1px solid #ffded9;
 }
 .soft:hover {
+  color: #9c291e;
   background: #ffdfd9;
 }
 .panel p,
@@ -509,7 +510,7 @@ dialog .heading {
   margin-bottom: 19px;
 }
 dialog .heading button {
-  color: #808390;
+  color: #666b77;
 }
 dialog .primary,
 dialog .soft {

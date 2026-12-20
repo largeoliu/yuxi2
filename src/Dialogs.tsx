@@ -11,15 +11,9 @@ import {
   CircleHelp,
   Send,
 } from "lucide-react";
-import {
-  Assign,
-  Config,
-  ImportPeople,
-  Intake,
-  Library,
-  Meeting,
-  Order,
-} from "./Business";
+import { Intake, Meeting, Order } from "./Business";
+import { Assign, Config, ImportPeople, Library } from "./Administration";
+import { answerInvite, canInvite, followLimits, invite } from "./workflow";
 import { Booking, Ledger } from "./Courses";
 import { DayAgenda } from "./Calendar";
 import { TaskList } from "./Dashboard";
@@ -46,6 +40,9 @@ import {
   lookup,
   notify,
   roleKeys,
+  record,
+  signedBy,
+  done,
   roles,
   taskBy,
   type Actor,
@@ -65,8 +62,16 @@ function Messages({ contact = false }: { contact?: boolean }) {
   const { d, r, me, sid, save, view, open } = useDesk();
   const id = contact ? view.id : sid;
   const [text, T] = useState("");
-  const to: Actor =
-    r === "student" ? (lookup(d, id).head ? "head" : "senior") : "student";
+  const pending = d.jobs.filter((t) => t.sid === id && !done(t) && t.kind === "联系" && canSee(t, r, sid, d));
+  const candidates = r === "student" ? pending :
+    d.jobs.filter((t) => t.sid === id && canSee(t, r, sid, d) && has(r, t.actor) && canInvite(t, t.actor));
+  const [job, J] = useState(view.arg || (candidates.length === 1 ? candidates[0].id : candidates.length ? "choose" : ""));
+  const [reason, explain] = useState("");
+  const [date, D] = useState(addDays(d.day, d.interval || 1));
+  const source = candidates.find((t) => t.id === job);
+  const late = source && r !== "student" ? followLimits(d, source, date).filter((v) => v.late) : [];
+  const to: Actor = r === "student"
+    ? source?.checker || (lookup(d, id).head ? "head" : "senior") : "student";
   const chat = visibleMessages(d, r, sid).filter(
     (m) => !contact || (m.sid === id && (m.from === to || m.to === to)),
   );
@@ -90,7 +95,7 @@ function Messages({ contact = false }: { contact?: boolean }) {
               " · " +
               (mine
                 ? "我发给" + actorName(d, m.to, m.sid)
-                : actorName(d, m.from, m.sid)) +
+                : actorName(d, m.operator || m.from, m.sid)) +
               (r !== "student" ? " · " + lookup(d, m.sid).name : "");
             return !contact ? (
               <Row
@@ -111,6 +116,21 @@ function Messages({ contact = false }: { contact?: boolean }) {
       </div>
       {contact && (
         <>
+          {!!candidates.length && (
+            <label>关联事项
+              <select value={job} onChange={(e) => J(e.target.value)}>
+                {candidates.length > 1 && <option value="choose" disabled>请选择关联事项或普通消息</option>}
+                <option value="">普通消息 · 不生成待办</option>
+                {candidates.map((t) => <option key={t.id} value={t.id}>{t.id} · {t.title}</option>)}
+              </select>
+            </label>
+          )}
+          {source && (r === "student" ? <p>{source.note}</p> :
+            <DateField label="下次跟进日期" value={date} set={D} min={d.day} />)}
+          {late.length > 0 && <>
+            {late.map((v) => <small className="urgent" key={v.label}>{v.label} {v.day} · 晚 {v.late} 天</small>)}
+            <TextField label="仍要延后跟进的原因（必填）" value={reason} set={explain} />
+          </>}
           <TextField
             label="发送站内消息"
             value={text}
@@ -118,9 +138,16 @@ function Messages({ contact = false }: { contact?: boolean }) {
             hint="输入消息"
           />
           <Primary
-            disabled={!text.trim()}
+            disabled={job === "choose" || !text.trim() || (!!source && r !== "student" && date < d.day) ||
+              (!!late.length && !reason.trim())}
             click={() =>
-              save("消息已发送", (s) => {
+              save(source ? "已发送并记录在关联事项中" : "消息已发送", (s) => {
+                if (source) {
+                  const j = taskBy(s, source.id);
+                  if (late.length) record(s, j.actor, "例外跟进 " + date + " · " + reason, j);
+                  const linked = r === "student" ? answerInvite(s, j, text) : invite(s, j, j.actor, text, date);
+                  return { role: to, sid: id, job: linked?.id };
+                }
                 notify(s, me, to, id, text);
                 return { role: to, sid: id };
               })
@@ -129,7 +156,9 @@ function Messages({ contact = false }: { contact?: boolean }) {
             <Send size={16} />
             发送
           </Primary>
-          <small>演示消息只在本浏览器中可见。</small>
+          <small>{job === "choose" ? "请先选择事项，避免漏记联系进展。" :
+            source ? r === "student" ? "只确认本次邀约，办理结果由老师登记。" : "只发送本条消息，内部任务和记录对学生保密。" :
+            "普通消息仅发到站内信。"}</small>
         </>
       )}
     </>
@@ -352,7 +381,8 @@ function HistoryLog() {
           sub =
             dateText(e.day) +
             " · " +
-            actorName(d, e.by, e.sid || sid) +
+            signedBy(d, e, e.sid || sid) +
+            (e.operator === "dual" && e.owner && r !== "student" ? " · 原经办 " + actorName(d, e.owner, e.sid || sid) : "") +
             (e.sid && r !== "student" ? " · " + lookup(d, e.sid).name : "");
         return e.job ? (
           <Row
@@ -379,13 +409,13 @@ export function Dialogs({ depth }: { depth: number }) {
   const names: Partial<Record<KindView, string>> = {
     日程: id ? id + " · 当日安排" : "日期待定",
     角色: "切换演示身份",
-    任务: job ? jobTitle(job) : "事项详情",
+    任务: job ? jobTitle(job, r) : "事项详情",
     提醒: "发送提醒",
     登记: "登记电话回复",
     联系: "站内消息",
     消息: "我的消息",
     学生: "学生档案",
-    院校: "申请详情",
+    院校: p ? p.name + " · " + p.id + " · " + arg + " " + (p.schools.find((a) => a.name === arg)?.batch.split(" · ").at(-1) || "") : "申请详情",
     预约: "安排一对一",
     课时: "课时明细",
     会议: "会议督办",

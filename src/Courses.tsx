@@ -2,6 +2,11 @@ import { useState } from "react";
 import { CalendarDays, Clock3, Plus, BookOpen } from "lucide-react";
 import {
   dateText,
+  disciplines,
+  faculty,
+  times,
+  upcoming,
+  type Material,
   addDays,
   slotText,
   taskBy,
@@ -31,9 +36,13 @@ import {
   Primary,
   TextField,
   FileField,
+  EvidenceRow,
   Tasks,
 } from "./ui";
 import { useAction } from "./desk";
+import {
+  bookingConflicts, classIssue, classReady, materialFile, materialsOpen, requiredMaterials,
+} from "./workflow";
 
 export function Hours({ p }: { p: Person }) {
   const { d } = useDesk();
@@ -138,7 +147,7 @@ export function Schedule() {
             <>
               <Heading title="课后待办" />
               <Tasks
-                list={list.filter((t) => t.actor === "teacher" && !done(t))}
+                list={list.filter((t) => t.actor === "teacher" && !done(t) && !upcoming(d, t))}
               />
             </>
           )}
@@ -152,7 +161,7 @@ export function Ledger({ p }: { p: Person }) {
   return (
     <>
       <Hours p={p} />
-      <p>此前已核对 {p.initialUsed} 小时</p>
+      <p>期初已用 {p.initialUsed} 小时 · 本期核对 {balance(d, p).used - p.initialUsed} 小时</p>
       <Tasks list={jobs.filter((t) => t.sid === p.id && t.kind === "预约")} />
       {has(r, "senior", "supervisor") && (
         <button className="soft" onClick={() => open("预约", p.id)}>
@@ -169,16 +178,17 @@ export function Ledger({ p }: { p: Person }) {
   );
 }
 export function Booking() {
-  const { view, d, save, people, me } = useDesk();
+  const { view, d, save, people, me, open } = useDesk();
   const cls = view.kind === "班课";
   const old = view.arg.startsWith("C-") ? taskBy(d, view.arg) : undefined;
   const choices = people.filter(
     (p) => p.active && !p.ended && (cls ? p.service.includes("班课") : true),
   );
   const [id, I] = useState(view.id || choices[0]?.id);
-  const [checked, A] = useState(
-    choices.filter((p) => p.enroll).map((p) => p.id),
-  );
+  const [checked, A] = useState<string[]>([]);
+  const [discipline, G] = useState("经济学");
+  const [required, setRequired] = useState<Material[]>(["课件", "视频"]);
+  const teacher = faculty(d);
   const [subject, H] = useState(
     old?.course?.subject ||
       (cls ? "经济学基础班" : view.arg === "面试" ? subjects[1] : subjects[0]),
@@ -190,8 +200,15 @@ export function Booking() {
   const [room, R] = useState(old?.course?.room || "线上");
   const [hour, F] = useState(""),
     [reason, T] = useState(""),
-    [request, Q] = useState(false);
-  const selected = cls ? checked : [id];
+    [preview, Q] = useState("");
+  const eligible = choices.filter((p) => !classIssue(p, discipline, date));
+  const selected = cls ? checked.filter((id) => eligible.some((p) => p.id === id)) : [id];
+  const titleDiscipline = disciplines.find((s) => subject.includes(s)) ||
+    (/算法|编程/.test(subject) ? "计算机" : "");
+  const mismatch = cls && !!titleDiscipline && titleDiscipline !== discipline;
+  const teacherMatch = teacher.disciplines.includes(discipline);
+  const signature = JSON.stringify([subject, discipline, selected, date, hour, room, reason, required]);
+  const request = preview === signature;
   const p = lookup(d, id);
   const restricted =
     !cls &&
@@ -208,9 +225,20 @@ export function Booking() {
       !!p.expiry &&
       date <= p.expiry &&
       !restricted);
-  const issue = (time: string) =>
-    selected.some((s) => conflict(d, s, date + "T" + time, old?.id, room));
-  const noTeacher = subject === subjects[3];
+  const conflicts = (time: string) =>
+    bookingConflicts(d, selected, date + "T" + time, room, old?.id);
+  const issue = (time: string) => !!conflicts(time).length;
+  const noTeacher = !cls && subject === subjects[3] && !teacher.disciplines.includes("计算机");
+  const missing =
+    !subject.trim() ? "请填写班课名称" :
+    mismatch ? "班名与科目不符，请核对" :
+    cls && !teacherMatch ? "暂无匹配讲师，请机构管理员核实师资方向" :
+    !selected.length ? "请选择符合条件的学生" :
+    !available ? "请核对学生的课时与权益" :
+    date < d.day ? "请选择今天或之后的日期" :
+    !hour || issue(hour) ? "请选择可用时段" :
+    old && old.course!.slot === date + "T" + hour ? "请选择新的时间" :
+    old && !reason.trim() ? "请填写改期原因" : "";
   const slot = date + "T" + hour;
   function reserve(s: Store) {
     const j = old
@@ -242,6 +270,8 @@ export function Booking() {
       room,
       teacher: "王老师",
       roster: cls ? selected : undefined,
+      discipline: cls ? discipline : undefined,
+      required: cls ? required : undefined,
     };
     j.due = date;
     j.assigned = ["teacher"];
@@ -270,23 +300,23 @@ export function Booking() {
     <>
       {cls ? (
         <>
-          <TextField single label="班课名称" value={subject} set={H} />
-          <p>选择本次上课学生，仅列出有班课服务的学生。</p>
-          {choices.map((a) => (
-            <button
-              key={a.id}
-              className={"option " + (checked.includes(a.id) ? "selected" : "")}
-              onClick={() =>
-                A(
-                  checked.includes(a.id)
-                    ? checked.filter((i) => i !== a.id)
-                    : [...checked, a.id],
-                )
-              }
-            >
-              {a.name} {checked.includes(a.id) ? "已选择" : "加入"}
-            </button>
-          ))}
+          <Pick label="班课科目" options={disciplines} value={discipline}
+            set={(v) => {
+              G(v);
+              H(v + "基础班");
+              A([]);
+              F("");
+            }} />
+          <TextField single label="班课名称" value={subject} set={(v) => { H(v); A([]); }} />
+          {mismatch && <p className="warning">班名涉及{titleDiscipline}，请先修改科目，再重新选人。</p>}
+          <label>本次交付要求</label>
+          <div className="chips">
+            {(["课件", "视频"] as Material[]).map((k) =>
+              <button key={k} aria-pressed={required.includes(k)} className={required.includes(k) ? "picked" : ""}
+                onClick={() => setRequired(required.includes(k) ? required.filter((m) => m !== k) : [...required, k])}>
+                {k} · {required.includes(k) ? "需交" : "无需"}
+              </button>)}
+          </div>
         </>
       ) : (
         <>
@@ -314,9 +344,25 @@ export function Booking() {
         min={d.day}
         set={(s) => {
           D(s);
+          A([]);
           F("");
         }}
       />
+      {cls && <>
+        <p>{teacherMatch ? "王老师 · 已匹配" + discipline : "王老师未授权该科目，请管理员核对"} · 可选 {eligible.length} 人</p>
+        {!mismatch && teacherMatch && eligible.map((a) => (
+          <button key={a.id} className={"option " + (checked.includes(a.id) ? "selected" : "")}
+            aria-pressed={checked.includes(a.id)}
+            onClick={() => A(checked.includes(a.id) ? checked.filter((i) => i !== a.id) : [...checked, a.id])}>
+            {a.name} · {a.discipline} · {a.serviceUntil} 前 {checked.includes(a.id) ? "已选择" : "加入"}
+          </button>
+        ))}
+        {choices.filter((a) => !eligible.includes(a)).map((a) => (
+          <Row key={a.id} title={a.name + " · " + classIssue(a, discipline, date)}
+            sub="暂不可加入 · 大教务核对订单" click={() => open("订单", a.id)} />
+        ))}
+        <small>更换科目、班名或日期后需重新选择学生。资料按合同开放期授权。</small>
+      </>}
       {noTeacher ? (
         <>
           <p className="warning">
@@ -362,14 +408,14 @@ export function Booking() {
       ) : (
         <>
           <Pick
-            label="王老师 · 经济学 / 文书指导"
+            label={"授课方式 · 王老师（" + teacher.disciplines.join(" / ") + "）"}
             options={["线上", "教室 A"]}
             value={room}
             set={R}
           />
           <label>选择 1 小时时段</label>
           <div className="chips">
-            {["10:00", "14:00", "16:00", "19:00"].map((a) => (
+            {times.map((a) => (
               <button
                 disabled={issue(a)}
                 className={a === hour ? "picked" : ""}
@@ -381,31 +427,21 @@ export function Booking() {
               </button>
             ))}
           </div>
-          {["10:00", "14:00", "16:00", "19:00"].some(issue) && (
-            <small>已排除老师、学生或教室有冲突的时间。</small>
-          )}
+          {times.filter(issue).map((v) => <small className="urgent" key={v}>
+            {v} · {conflicts(v).join("、")} · 无法安排
+          </small>)}
           {old && <TextField label="改期原因" value={reason} set={T} />}
-          {request && (
-            <p className="info">
-              {cls ? selected.length + " 名学生" : p.name} · {subject} ·{" "}
-              {slotText(slot)} · {room} · 王老师
-            </p>
-          )}
-          <Primary
-            disabled={
-              !selected.length ||
-              !subject.trim() ||
-              !available ||
-              date < d.day ||
-              !hour ||
-              issue(hour) ||
-              (!!old && (!reason.trim() || old.course!.slot === slot))
-            }
-            click={() =>
-              request
-                ? save(cls ? "已发布课表" : "已请学生确认时间", reserve)
-                : Q(true)
-            }
+          <div className="submit-bar">
+            {request ? (
+              <p className="info">
+                {cls ? selected.map((id) => lookup(d, id).name).join("、") + " · " + discipline : p.name} · {subject} ·{" "}
+                {slotText(slot)}（日本时间） · {room} · 王老师
+              </p>
+            ) : <small aria-live="polite">{missing || "请核对学生、老师及时间，确认后才会发送"}</small>}
+          <Primary disabled={!!missing}
+            click={() => request
+              ? save(cls ? "已发布课表" : "已请学生确认时间", reserve)
+              : Q(signature)}
           >
             {request
               ? cls
@@ -413,22 +449,29 @@ export function Booking() {
                 : "发送给" + p.name + "确认"
               : "核对预约信息"}
           </Primary>
+          </div>
         </>
       )}
     </>
   );
 }
 export function CourseAction({ t }: { t: Job }) {
-  const { d, r, open, save, me } = useDesk();
+  const { d, r, open, save, sid } = useDesk();
   const { by, move } = useAction(t);
   const p = lookup(d, t.sid),
     c = t.course!,
     cls = t.kind === "班课";
   const [text, T] = useState(""),
     [work, W] = useState(""),
-    [duration, H] = useState("1"),
+    [duration, H] = useState(String(c.actual || "")),
     [attendance, A] = useState("全勤");
-  const [f, F] = useState<Evidence>();
+  const [files, setFiles] = useState<Partial<Record<Material, Evidence>>>({});
+  const [simulate, setSimulate] = useState(false);
+  const future = upcoming(d, t);
+  const required = requiredMaterials(t);
+  const missing = cls ? required.filter((k) => !materialFile(t, k) && !files[k]) : [];
+  const published = t.stage === "已完成";
+  const access = r !== "student" || (published && materialsOpen(d, lookup(d, sid)));
   const [correct, C] = useState(false);
   const ok = +duration > 0 && +duration <= 12;
   const allowed = has(r, "senior", "supervisor");
@@ -440,16 +483,31 @@ export function CourseAction({ t }: { t: Job }) {
     !conflict(d, p.id, c.slot, t.id, c.room);
   return (
     <>
-      <p className="info">
-        <CalendarDays size={17} /> {c.subject} · {slotText(c.slot)}（日本时间）
-        <br />
-        {c.teacher} · {c.room} · 1 小时
-      </p>
+      <small><CalendarDays size={17} /> {c.subject} · 计划时长 1 小时</small>
       {cls && r !== "student" && (
         <small>
           上课学生 · {c.roster?.map((id) => lookup(d, id).name).join("、")}
         </small>
       )}
+      {cls && r !== "student" && <small>核验后按资料开放期授权 · {(c.roster || []).map((id) => {
+        const a = lookup(d, id);
+        return a.name + "（" + (a.materialsUntil || "开放期待确认") + "）";
+      }).join("、")}</small>}
+      {cls && required.map((k) => {
+        const file = materialFile(t, k);
+        return <div className="entry" key={k}>
+          <strong>{k} · {published || file?.verified ? "已核验" : file ? "待检查" : t.stage === "待上课" ? "课后待交" : "待补传"}</strong>
+          {file && access && <EvidenceRow item={file} />}
+          {allowed && !published && file && !file.verified && (
+            <button className="link" onClick={() => save(k + "已核验，暂未发布", (s) => {
+              const j = taskBy(s, t.id);
+              materialFile(j, k)!.verified = true;
+              record(s, by, "核验" + k + " · " + file.name, j);
+            }, () => {})}>单独核验{k}</button>
+          )}
+        </div>;
+      })}
+      {cls && published && !access && <small>资料开放期未确认或已结束，请联系教务核对。</small>}
       {!cls && (allowed || r === "student") && <Hours p={p} />}
       {c.held && (
         <p className="info">
@@ -540,7 +598,13 @@ export function CourseAction({ t }: { t: Job }) {
             </details>
           </>
         )}
-      {r === "teacher" && ["待上课", "待补课件"].includes(t.stage) && (
+      {r === "teacher" && future && !simulate && (
+        <>
+          <p>课程尚未开始。请先核对安排，课后再填写反馈。</p>
+          <button className="soft" onClick={() => setSimulate(true)}>演示专用 · 模拟下课</button>
+        </>
+      )}
+      {r === "teacher" && (!future || simulate) && ["待上课", "待补课件", "待补资料"].includes(t.stage) && (
         <>
           {t.stage === "待上课" && (
             <>
@@ -568,15 +632,24 @@ export function CourseAction({ t }: { t: Job }) {
               <TextField single label="课后作业（选填）" value={work} set={W} />
             </>
           )}
-          {cls && <FileField sample="课件" value={f} set={F} />}
-          <small>体验时可直接模拟下课，提交后由大教务核对。</small>
+          {cls && required.filter((k) => !materialFile(t, k)).map((k) => (
+            <div key={k}>
+              <label>{k} · {files[k] ? "已选择" : "待上传"}</label>
+              <FileField sample={k} value={files[k]} set={(v) => setFiles({ ...files, [k]: { ...v, material: k } })} />
+            </div>
+          ))}
+          <div className="submit-bar">
+          <small>{future && "模拟下课 · "}
+            {t.stage === "待上课" && !text.trim() ? "请填写授课内容与反馈" :
+              !cls && !ok ? "请填写实际时长（0–12 小时，不含 0）" :
+              missing.length ? "待补传 " + missing.join("、") + "，补齐后交林老师核对" : "提交后由林老师核对"}</small>
           <Primary
-            disabled={t.stage === "待上课" ? !text.trim() || (!cls && !ok) : !f}
+            disabled={t.stage === "待上课" ? !text.trim() || (!cls && !ok) : !Object.keys(files).length && !!missing.length}
             click={() =>
               move(
-                cls && !f ? "teacher" : "senior",
-                cls ? (f ? "待检查" : "待补课件") : "待核对课时",
-                cls && !f ? "已记录考勤，课件待补" : "已交给教务核对",
+                missing.length ? "teacher" : "senior",
+                cls ? (missing.length ? "待补资料" : "待检查") : "待核对课时",
+                (future ? "模拟下课 · " : "") + (missing.length ? "已记录反馈，待补传" + missing.join("、") : "已交给教务核对"),
                 (j) => {
                   if (text)
                     Object.assign(j.course!, {
@@ -585,28 +658,37 @@ export function CourseAction({ t }: { t: Job }) {
                       feedback: text,
                       attendance: cls ? attendance : undefined,
                     });
-                  if (f) j.versions.push(f);
+                  j.versions.push(...Object.values(files));
                 },
               )
             }
           >
-            {cls && !f ? "保存反馈，稍后补课件" : "提交给教务核对"}
+            {missing.length ? "保存并稍后补传" : "提交给教务核对"}
           </Primary>
+          </div>
         </>
       )}
-      {allowed && t.stage === "待检查" && cls && (
+      {allowed && t.stage === "待检查" && cls && !classReady(t) && (
+        <Primary click={() => move("teacher", "待补资料", "请补齐本课资料")}>退回补传</Primary>
+      )}
+      {allowed && t.stage === "待检查" && cls && classReady(t) && (
         <Primary
           click={() =>
             save("已发布给有权限的学生", (s) => {
               const j = taskBy(s, t.id);
-              route(s, j, by, by, "已完成", "课件和反馈已发布", false);
+              for (const k of required) {
+                const file = materialFile(j, k)!;
+                if (!file.verified) record(s, by, "核验" + k + " · " + file.name, j);
+                file.verified = true;
+              }
+              route(s, j, by, by, "已完成", "课程资料和反馈已核验", false);
               for (const id of c.roster!)
-                notify(s, by, "student", id, "课件和反馈已发布", j.id);
+                notify(s, by, "student", id, "课后反馈已发布，课程资料按合同开放。", j.id);
               return { role: "student", sid: c.roster![0], job: t.id };
             })
           }
         >
-          核对并发布课件
+          核对并发布课程资料
         </Primary>
       )}
       {allowed && t.stage === "待核对课时" && (
@@ -624,7 +706,7 @@ export function CourseAction({ t }: { t: Job }) {
               save("已核对并写入课时记录", (s) => {
                 settle(s, taskBy(s, t.id), by);
                 return { role: "student", sid: t.sid, job: t.id };
-              })
+              }, () => C(false))
             }
           >
             确认使用 {c.actual} 小时
@@ -643,12 +725,15 @@ export function CourseAction({ t }: { t: Job }) {
       )}
       {allowed && !cls && t.stage === "已完成" && (
         <>
+          <Row title="已核对 · 查看课时明细" sub={t.id + " · 本次使用 " + c.actual + " 小时"} click={() => open("课时", p.id)} />
           <button className="link" onClick={() => C(!correct)}>
             课时记错了？登记冲正
           </button>
           {correct && (
             <>
               <TextField label="实际时长" value={duration} set={H} single />
+              <p className="info">本次 {c.actual} → {ok ? +duration : "待填写"} 小时 · 可约 {free} → {ok ? free + c.actual! - +duration : "待计算"} 小时</p>
+              {ok && +duration > free + c.actual! && <small className="urgent">可用余额不足</small>}
               <TextField label="修正原因" value={text} set={T} />
               <Primary
                 disabled={
@@ -662,7 +747,7 @@ export function CourseAction({ t }: { t: Job }) {
                     const j = taskBy(s, t.id);
                     record(
                       s,
-                      me,
+                      by,
                       "冲正 −" +
                         c.actual +
                         " 小时，重新登记 " +

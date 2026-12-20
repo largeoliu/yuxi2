@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ChevronRight, ClipboardList, Clock3, GraduationCap, Search, Users,
 } from "lucide-react";
 import {
-  actorName, addDays, balance, current, dateText, done, roles,
+  actorName, addDays, balance, current, dateText, done, roles, has,
   type Job, type Person, type School,
 } from "./model";
 import {
@@ -40,8 +40,16 @@ const match = (p: Person, q: string) =>
   (p.name + p.target + p.id).toLowerCase().includes(q.trim().toLowerCase());
 const lead = (p: Person) => p.lead ? roles[p.lead][1] : "待分配";
 
+function useMeetingSelection(scope: string | undefined) {
+  const { setMeetingIds } = useDesk();
+  useEffect(() => {
+    setMeetingIds(scope === undefined ? undefined : scope.split(",").filter(Boolean));
+  }, [scope, setMeetingIds]);
+}
+
 function StudentBoard() {
   const { d, r, people, jobs, open } = useDesk();
+  const incoming = jobs.filter((t) => t.kind === "交接" && t.stage === "待接收" && has(r, t.actor));
   const [q, setQ] = useState("");
   const [owner, setOwner] = useState("");
   const [focus, setFocus] = useState("");
@@ -58,8 +66,18 @@ function StudentBoard() {
         default: return true;
       }
     });
+  useMeetingSelection(q || focus || owner ? list.filter(({ p }) => p.active).map(({ p }) => p.id).join(",") : undefined);
   return (
     <>
+      {has(r, "supervisor", "senior") && (
+        <div className="incoming">
+          <strong>待我接收 · {incoming.length}</strong>
+          {incoming.map((t) => <button key={t.id} className="link" onClick={() => open("任务", t.id)}>
+            {actorName(d, "student", t.sid)} · {t.id} <ChevronRight size={15} />
+          </button>)}
+          <small>接收后计入在读</small>
+        </div>
+      )}
       <div className="board-heading">
         <h2>学生进度 <span className="count">{list.length}</span></h2>
         <BoardSearch value={q} set={setQ} />
@@ -79,8 +97,9 @@ function StudentBoard() {
             const cards = list.filter(({ stages }) => stages[index].show);
             return (
               <section key={title} className="student-lane">
-                <h3>{title}<span>{cards.length}</span></h3>
-                {!cards.length && <small>暂无学生</small>}
+                <h3>{title}<span>{cards.length + (index === 0 ? incoming.length : 0)}</span></h3>
+                {index === 0 && !!incoming.length && <small>含待我接收 {incoming.length} 人，点击上方姓名办理</small>}
+                {!cards.length && !(index === 0 && incoming.length) && <small>暂无学生</small>}
                 {cards.map(({ p, stages }) => {
                   const { tasks, schools } = stages[index];
                   const next = tasks.slice().sort((a, b) =>
@@ -211,6 +230,9 @@ function TaskBoard() {
   }
   groups["已处理"] = tasks.filter(done);
   const list = groups[key].slice().sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  useMeetingSelection(q || kind || owner || stage || key !== "进行中"
+    ? [...new Set(list.filter((j) => j.kind !== "截止变更").flatMap((j) => j.course?.roster || [j.sid]))].join(",")
+    : undefined);
   return (
     <>
       <div className="board-heading">
@@ -223,6 +245,7 @@ function TaskBoard() {
         <Filter label="全部经办人" value={owner} set={setOwner} options={jobs.map(ownerName)} />
         <Filter label="全部业务" value={kind} set={setKind} options={jobs.map((t) => t.kind)} />
         <Filter label="全部阶段" value={stage} set={setStage} options={jobs.map((t) => t.stage)} />
+        {has(r, "supervisor", "senior", "head") && <button className="board-action" onClick={() => open("会议")}>发起会议</button>}
       </div>
       <div className="chips">
         {Object.entries(groups).map(([k, arr]) => (

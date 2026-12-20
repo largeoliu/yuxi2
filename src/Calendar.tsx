@@ -80,6 +80,7 @@ export function Calendar() {
   const { d, r, open } = useDesk();
   const [date, setDate] = useState(d.day);
   const [month, setMonth] = useState(false);
+  const [expanded, expand] = useState(false);
   const [type, setType] = useState<Category | "">("");
   const entries = useEntries();
   const days = calendarDays(date, month);
@@ -94,10 +95,29 @@ export function Calendar() {
     (academic(r) || (r === "student" && c !== "跟进日")) ||
     entries.some((e) => e.type === c),
   );
+  const today = entries.filter((e) => e.date === d.day);
+  const next = entries.find((e) => e.date > d.day && e.time);
   const step = (n: number) => setDate(month ? monthStart(date, n) : addDays(date, n * 7));
   const year = (s: string) => s.slice(0, 4) + "年";
   return (
-    <section className="panel calendar-panel" aria-label="日历视图">
+    <section className={"panel calendar-panel" + (expanded ? " expanded" : "")} aria-label="日历视图">
+      <div className="mobile-agenda">
+        <div className="heading">
+          <h2>今天 · {dateText(d.day)}</h2>
+          <button className="more" onClick={() => open("日程", d.day)}>查看当天</button>
+        </div>
+        {today.slice(0, 2).map((e, i) => <EventButton key={i} event={e} />)}
+        {!today.length && <small>今天没有安排</small>}
+        {today.length > 2 && <button className="link" onClick={() => open("日程", d.day)}>另有 {today.length - 2} 条安排</button>}
+        {next && <>
+          <h2>下一节课 · {dateText(next.date)}</h2>
+          <EventButton event={next} />
+        </>}
+        <div className="actions">
+          <button className="soft" aria-expanded={expanded} onClick={() => expand(!expanded)}>{expanded ? "收起日历" : "展开周历"}</button>
+          {has(r, "senior", "supervisor") && <button className="soft" onClick={() => open("预约")}>安排一对一</button>}
+        </div>
+      </div>
       <div className="calendar-toolbar">
         <h2 aria-live="polite">
           {month

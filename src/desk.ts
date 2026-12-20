@@ -70,6 +70,7 @@ export type Next = { role: Role; sid: string; job?: string };
 export type Commit = (
   msg: string,
   change: (state: Store) => Next | void,
+  stay?: () => void,
 ) => void;
 export const Desk = createContext<{
   d: Store;
@@ -79,6 +80,8 @@ export const Desk = createContext<{
   name: string;
   page: Page;
   people: Person[];
+  meetingIds?: string[];
+  setMeetingIds: (ids?: string[]) => void;
   jobs: Job[];
   queue: Job[];
   view: View;
@@ -96,7 +99,7 @@ export function useAction(t: Job) {
   const { save, r } = useDesk();
   const by: Actor =
     r === "dual"
-      ? t.actor === "senior" || t.follow?.by === "senior"
+      ? t.actor === "senior" || (t.actor !== "supervisor" && t.follow?.by === "senior")
         ? "senior"
         : "supervisor"
       : r;

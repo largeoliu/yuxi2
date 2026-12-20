@@ -95,6 +95,10 @@ function useResults(input: string) {
     return result;
   }
   const named = people.filter((p) => hasWord(p.name) || hasWord(p.id));
+  if (named.length > 1) {
+    for (const p of named) add("选学生", p.name + " · " + p.id, p.target + " · 查看相关事项", "学生", p.id);
+    return result;
+  }
   const matches = named.length
     ? named
     : people.filter((p) =>
@@ -238,6 +242,7 @@ function useResults(input: string) {
     for (const t of tasks) {
       const hay = [
         t.title,
+        t.kind === "答疑" ? t.note : "",
         t.kind,
         t.id,
         t.stage,
@@ -289,7 +294,7 @@ export function SmartSearch() {
         ?.scrollIntoView({ block: "nearest" });
   }, [index, visible]);
   function select(i: Result) {
-    V("");
+    if (i.type !== "选学生") V("");
     hide();
     open(i.kind, i.id, i.arg);
   }
@@ -365,6 +370,7 @@ export function SmartSearch() {
               ? has(r, "head", "senior", "supervisor")
                 ? "试试「催小李的推荐信」或「小李还有多少课时」"
                 : "常用操作与最近事项"
+              : items[0]?.type === "选学生" ? "找到多名学生，请一次选择一人办理。"
               : items.length > 1 && /催|提醒/.test(value)
                 ? "要提醒哪一项？"
                 : items.length + " 个相关结果"}

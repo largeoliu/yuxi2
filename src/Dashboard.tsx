@@ -35,6 +35,7 @@ import {
   has,
   roles,
   waiting,
+  upcoming,
   type Role,
   type Job,
 } from "./model";
@@ -150,6 +151,8 @@ function useTools() {
     );
   if (has(r, "admin", "supervisor"))
     items.push(["整体看板", AlertCircle, () => nav("整体看板"), "核对任务风险、逐校进度与课时"]);
+  if (has(r, "consult", "senior", "supervisor", "head", "assistant", "teacher"))
+    items.push(["机构资料与师资", BookOpen, () => open("资源"), "查看授权模板和讲师排期"]);
   if (r === "teacher")
     items.push(
       ["我的课次", CalendarCheck, () => nav("我的课表")],
@@ -268,10 +271,11 @@ export function TaskList({
   filter?: string;
   embedded?: boolean;
 }) {
-  const { r, d, jobs, queue, open, page } = useDesk();
+  const { r, d, jobs, queue, page } = useDesk();
   const all = jobs.filter((t) => !done(t));
   const groups: Record<string, Job[]> = {
-    待处理: queue,
+    待我办: queue,
+    等他人处理: all.filter((t) => !queue.includes(t) && t.stage !== "草稿" && (!has(r, t.actor) || t.stage === "等学生回复")),
     待核对:
       r === "student"
         ? all.filter((t) => pending(t) || t.stage === "待专业反馈")
@@ -286,14 +290,15 @@ export function TaskList({
   }
   if (r === "teacher") groups["材料"] = jobs.filter((t) => !t.course);
   groups["全部"] = jobs;
-  groups["已处理"] = jobs.filter(done);
+  groups["已完结"] = jobs.filter(done);
+  if (r === "consult") groups["草稿"] = jobs.filter((t) => t.stage === "草稿");
   const [key, K] = useState(
     filter ||
       (embedded && page === "跟进记录"
         ? "等回复"
         : embedded
           ? "全部"
-          : "待处理"),
+          : "待我办"),
   );
   const list = groups[key] || jobs;
   const content = (
@@ -320,15 +325,6 @@ export function TaskList({
       <section className="panel list">{content}</section>
       <div className="stack side">
         <Tools compact />
-        {page === "会议督办" && (
-          <section className="panel">
-            <Heading title="学科会议" />
-            <p>逐个学生查看上次未完成的决定。</p>
-            <button className="soft" onClick={() => open("会议")}>
-              开始会议
-            </button>
-          </section>
-        )}
       </div>
     </div>
   ) : (
@@ -362,6 +358,9 @@ function Home() {
   const student = r === "student";
   const mode = page !== pages[r][0] ? (page as WorkspaceView) : defaultView(r);
   const track = jobs.filter((t) => waiting(t, r) && t.follow!.on > d.day);
+  const rest = queue.slice(1);
+  const lessons = r === "teacher" ? rest.filter((t) => upcoming(d, t)) : [];
+  const now = rest.filter((t) => !lessons.includes(t));
   const title = mode === "我的待办" ? "你好，" + name :
     student ? mode === "整体看板" ? "我的申请" : "我的日历" :
     roles[r][0] + "工作台";
@@ -410,15 +409,25 @@ function Home() {
       <div className="columns">
         <div className="stack">
           <Priority />
-          <section className="panel list">
+          {(r !== "teacher" || !!now.length || !lessons.length) && <section className="panel list">
             <Heading
-              title="接下来"
-              count={Math.max(0, queue.length - 1)}
+              title={r === "teacher" ? "现在可办" : "接下来"}
+              count={now.length}
               action="全部任务"
               click={() => open("全部任务")}
             />
-            <Tasks list={queue.slice(1, 6)} empty="暂时没有其他待办" />
-          </section>
+            <Tasks list={now.slice(0, 5)} empty="暂时没有其他待办" />
+          </section>}
+          {!!lessons.length && <section className="panel list">
+            <Heading title="接下来的课" count={lessons.length} action="我的课表" click={() => nav("我的课表")} />
+            <Tasks list={lessons.slice(0, 5)} />
+          </section>}
+          {r === "consult" && jobs.some((t) => t.stage === "草稿") && (
+            <section className="panel list">
+              <Heading title="签约草稿" action="全部交接" click={() => nav("签约交接")} />
+              <Tasks list={jobs.filter((t) => t.stage === "草稿")} />
+            </section>
+          )}
           {track.length > 0 && (
             <section className="panel list">
               <Heading
@@ -537,7 +546,7 @@ function AdminPanel() {
           />
           <Row
             title="机构资料与师资"
-            sub={d.library.length + " 条资源记录"}
+            sub={(d.templates || d.library).length + " 条资源记录"}
             icon={BookOpen}
             tone={3}
             click={() => open("资源")}
@@ -566,6 +575,33 @@ function AdminPanel() {
     </div>
   );
 }
+function MeetingBoard() {
+  const { d, jobs, open, r, meetingIds, people, setMeetingIds } = useDesk();
+  const ids = new Set(d.meetings.flatMap((m) => m.ids));
+  const list = jobs.filter((t) => ids.has(t.id) && (!meetingIds || meetingIds.includes(t.sid)));
+  const issued = new Set(d.meetings.filter((m) => m.by && has(r, m.by)).flatMap((m) => m.ids));
+  const active = list.filter((t) => !done(t));
+  const scope = people.filter((p) => meetingIds?.includes(p.id) && p.active);
+  return (
+    <div className="stack">
+      <section className="panel list">
+        <Heading title="上次未完" count={active.length} action="发起会议" click={() => open("会议")} />
+        {meetingIds && <div className="chips">
+          已筛选 · {scope.map((p) => p.name).join("、") || "无在读学生"}
+          <button onClick={() => setMeetingIds(undefined)}>清除筛选</button>
+        </div>}
+        <strong>待我处理</strong>
+        <Tasks list={active.filter((t) => has(r, t.actor))} empty="暂无待我处理的会议决定" />
+        <strong>等他人处理</strong>
+        <Tasks list={active.filter((t) => !has(r, t.actor))} empty="暂无待跟进的决定" />
+      </section>
+      <section className="panel list">
+        <Heading title="我交办的会议任务" />
+        <Tasks list={list.filter((t) => issued.has(t.id))} />
+      </section>
+    </div>
+  );
+}
 export function Dashboard() {
   const { page, r } = useDesk();
   if (isHome(r, page)) return <Home />;
@@ -574,7 +610,7 @@ export function Dashboard() {
       <div className="welcome">
         <h1>{page}</h1>
       </div>
-      {page === "我的学生" || page === "学生名单" ? (
+      {page === "会议督办" ? <MeetingBoard /> : page === "我的学生" || page === "学生名单" ? (
         <Roster />
       ) : page === "我的课程" || page === "我的课表" ? (
         <Schedule />

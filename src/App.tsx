@@ -21,6 +21,7 @@ import {
   lookup,
   roles,
   seed,
+  setOperator,
   taskBy,
   type Role,
   type Store,
@@ -34,6 +35,7 @@ import {
   type Page,
   type View,
 } from "./ui";
+import { restore } from "./workflow";
 import "./workspace.css";
 import "./overview.css";
 
@@ -48,6 +50,7 @@ export default function App() {
   const [note, N] = useState(""),
     [next, link] = useState<Next>();
   const saving = useRef(false);
+  const [meetingIds, setMeetingIds] = useState<string[]>();
   const current = stack[stack.length - 1];
   const people = d.people.filter((p) => canPerson(r, p));
   const jobs = d.jobs.filter((t) => canSee(t, r, sid, d));
@@ -60,7 +63,7 @@ export default function App() {
     let active = true;
     get<Store>(key)
       .then((s) => {
-        if (active && s) D(s);
+        if (active && s) D(restore(s));
       })
       .catch(() => N("浏览器存储不可用，本次进度仅在页面内保留"))
       .finally(() => {
@@ -90,6 +93,7 @@ export default function App() {
   function changeRole(role: Role, id = sid, job?: string) {
     const activeId = lookup(d, id)?.active ? id : "S-0001";
     setRole(role);
+    setMeetingIds(undefined);
     S(activeId);
     nav(pages[role][0]);
     link(undefined);
@@ -117,7 +121,7 @@ export default function App() {
       saving.current = false;
     }
     if (stale) {
-      D(stale);
+      D(restore(stale));
       close();
       link(undefined);
       S("S-0001");
@@ -128,11 +132,13 @@ export default function App() {
     after();
     N(notice);
   }
-  const save: Commit = (notice, change) => {
+  const save: Commit = (notice, change, stay) => {
     const draft = structuredClone(d);
+    setOperator(draft, r);
     const to = change(draft);
     void persist(draft, notice, () => {
-      close();
+      if (stay) stay();
+      else close();
       link(to && !has(r, to.role) ? to : undefined);
       if (to) window.scrollTo(0, 0);
     });
@@ -162,6 +168,8 @@ export default function App() {
         me,
         page,
         people,
+        meetingIds,
+        setMeetingIds,
         jobs,
         queue,
         view: current,

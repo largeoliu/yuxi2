@@ -20,8 +20,10 @@ export const has = (role: Role, ...actors: Role[]) =>
 export const start = "2026-12-13";
 export const dateText = (s: string) =>
   s ? Number(s.slice(5, 7)) + "月" + Number(s.slice(8, 10)) + "日" : "待公布";
-export const dayName = (s: string) =>
-  "星期" + "日一二三四五六"[new Date(s + "T12:00:00Z").getUTCDay()];
+export function dayName(s: string) {
+  const day = new Date(s.slice(0, 10) + "T12:00:00Z").getUTCDay();
+  return Number.isNaN(day) ? "星期待确认" : "星期" + "日一二三四五六"[day];
+}
 export function addDays(s: string, n: number) {
   const date = new Date(s + "T00:00:00Z");
   date.setUTCDate(date.getUTCDate() + n);
@@ -77,6 +79,9 @@ export type Person = {
   gift: number;
   initialUsed: number;
   expiry: string;
+  serviceUntil?: string;
+  materialsUntil?: string;
+  discipline?: string;
   version: number;
   quote?: string;
   assumption?: string;
@@ -99,6 +104,7 @@ export const formats = [
   "交接",
   "分配",
   "答疑",
+  "联系",
   "委托",
   "截止变更",
   "班课",
@@ -110,6 +116,10 @@ export type Kind = (typeof formats)[number];
 export type Stage =
   | "待提交"
   | "待回复"
+  | "已约定"
+  | "草稿"
+  | "等学生回复"
+  | "待补资料"
   | "待检查"
   | "待修改"
   | "等待帮助"
@@ -134,7 +144,10 @@ export type Stage =
   | "待转交"
   | "暂缓"
   | "待补课件";
+export type Material = "课件" | "视频";
 export type Evidence = {
+  material?: Material;
+  verified?: boolean;
   name: string;
   file?: File;
   by: Actor;
@@ -142,6 +155,8 @@ export type Evidence = {
   text?: string;
 };
 export type Event = {
+  operator?: Role;
+  owner?: Actor;
   day: string;
   by: Actor;
   text: string;
@@ -159,6 +174,8 @@ export type Course = {
   room: string;
   teacher: string;
   roster?: string[];
+  discipline?: string;
+  required?: Material[];
 };
 export type Job = {
   id: string;
@@ -185,17 +202,23 @@ export type Job = {
   private?: boolean;
   reminder?: string;
   evidenceFor?: string;
+  source?: string;
+  lastContact?: string;
+  checkOn?: string;
+  internalNote?: string;
+  reviews?: (Event & { version: number; revision?: number })[];
 };
 export type Message = {
   sid: string;
   from: Actor;
+  operator?: Role;
   to: Actor;
   day: string;
   body: string;
   seen: boolean;
   job?: string;
 };
-export type Meeting = { day: string; topic: string; ids: string[] };
+export type Meeting = { day: string; topic: string; ids: string[]; by?: Actor };
 export type Store = {
   day: string;
   serial: number;
@@ -210,8 +233,29 @@ export type Store = {
   escalation: number;
   deadline: string;
   library: string[];
+  templates?: Template[];
+  faculty?: Faculty;
+  members?: { name: string; role: Actor }[];
+  amount?: string;
+  currency?: string;
   revision: number;
 };
+export type Template = {
+  name: string;
+  version: string;
+  access: Actor[];
+  evidence?: Evidence;
+  retired?: boolean;
+};
+export type Faculty = { disciplines: string[]; hours: string[] };
+export const disciplines = ["经济学", "计算机", "日语", "英语", "文书指导"];
+export const times = ["10:00", "14:00", "16:00", "19:00"];
+export const faculty = (d: Store) => d.faculty || {
+  disciplines: ["经济学", "文书指导"], hours: times,
+};
+export const templates = (d: Store): Template[] => d.templates || d.library.map((name) => ({
+  name, version: "原始版本", access: ["head", "senior", "teacher", "supervisor"],
+}));
 export const lookup = (d: Store, id: string) =>
   d.people.find((p) => p.id === id)!;
 export const taskBy = (d: Store, id: string) =>
@@ -297,6 +341,7 @@ export function canSee(t: Job, r: Role, sid: string, d: Store) {
       (t.kind !== "委托" || t.stage === "已完成")
     );
   if (t.kind === "截止变更") return has(r, "supervisor");
+  if (t.stage === "草稿") return r === "consult" || r === "admin";
   if (r === "consult")
     return (
       t.kind === "交接" ||
@@ -319,6 +364,18 @@ export function canSee(t: Job, r: Role, sid: string, d: Store) {
   if (t.kind === "交接") return has(r, "supervisor", "senior");
   return d.people.some((p) => applies(t, p.id) && canPerson(r, p));
 }
+const operators = new WeakMap<Store, Role>();
+export function setOperator(d: Store, role: Role) {
+  operators.set(d, role);
+}
+function operatorFor(d: Store, by: Actor) {
+  const role = operators.get(d);
+  return role && has(role, by) ? role : by;
+}
+export function signedBy(d: Store, e: Event, sid: string) {
+  const name = actorName(d, e.operator || e.by, sid);
+  return e.operator === "dual" ? name + "（以" + roles[e.by][0] + "身份）" : name;
+}
 export function notify(
   d: Store,
   from: Actor,
@@ -328,7 +385,7 @@ export function notify(
   job?: string,
 ) {
   if (from !== to)
-    d.messages.push({ from, to, sid, body, job, day: d.day, seen: false });
+    d.messages.push({ from, operator: operatorFor(d, from), to, sid, body, job, day: d.day, seen: false });
 }
 export function record(
   d: Store,
@@ -337,8 +394,9 @@ export function record(
   job?: Job,
   student = false,
   privateEvent = false,
+  owner = job?.actor,
 ) {
-  const e = { day: d.day, by, text, student, private: privateEvent };
+  const e = { day: d.day, by, owner, operator: operatorFor(d, by), text, student, private: privateEvent };
   d.log.unshift({ ...e, sid: job?.sid, job: job?.id });
   if (job) job.events.unshift(e);
 }
@@ -366,7 +424,7 @@ export function route(
   for (const a of [by, last, next])
     if (has(a, "teacher", "resource", "assistant"))
       t.assigned = [...new Set([...(t.assigned || []), a])];
-  record(d, by, text, t, share);
+  record(d, by, text, t, share, false, last);
   if (!done(t)) notify(d, by, next, t.sid, t.title + " · " + text, t.id);
   else if (share && !t.private)
     notify(d, by, "student", t.sid, t.title + " · " + text, t.id);
@@ -380,6 +438,7 @@ export function remind(
 ) {
   t.follow = { by, on };
   t.reminder = message;
+  t.lastContact = d.day;
   notify(d, by, t.actor, t.sid, message, t.id);
   record(
     d,
@@ -397,6 +456,7 @@ export function remind(
 export function promiseDate(d: Store, t: Job, date: string) {
   const by = t.follow?.by || t.checker;
   t.promise = date;
+  if (t.kind === "推荐信") t.stage = "已约定";
   t.reminder = undefined;
   t.answer = "预计 " + dateText(date) + " 完成";
   t.follow = { by, on: date > t.due && t.due ? d.day : date };
@@ -406,10 +466,14 @@ export function promiseDate(d: Store, t: Job, date: string) {
 export function waiting(t: Job, r: Role) {
   return !done(t) && !!t.follow && has(r, t.follow.by) && !has(r, t.actor);
 }
+export const upcoming = (d: Store, t: Job) =>
+  t.stage === "待上课" && !!t.course && t.course.slot.slice(0, 10) > d.day;
 export const myAction = (d: Store, t: Job, r: Role) =>
   !done(t) &&
   !t.suspended &&
-  (has(r, t.actor) || (waiting(t, r) && t.follow!.on <= d.day));
+  t.stage !== "草稿" && t.stage !== "等学生回复" &&
+  (has(r, t.actor) || (waiting(t, r) && t.follow!.on <= d.day) ||
+    (!!t.checkOn && t.checkOn <= d.day && has(r, t.checker)));
 export const canFollow = (r: Role, t: Job) =>
   has(r, "head", "supervisor", "senior") &&
   !done(t) &&
@@ -419,9 +483,13 @@ export const canFollow = (r: Role, t: Job) =>
   !t.private &&
   has(t.actor, "student", "teacher", "assistant");
 export function priority(d: Store, t: Job, r: Role) {
+  if (upcoming(d, t)) return 8;
+  if (r === "student" && t.stage === "已约定" && t.promise && t.promise > d.day) return 6;
+  if (t.stage === "待专业反馈" || t.stage === "待补资料" || t.stage === "待补课件") return 1;
   if (t.stage === "等待帮助" || t.kind === "截止变更" || t.stage === "申请改期")
     return 0;
   if (t.follow && waiting(t, r) && t.follow.on <= d.day) return 1;
+  if (t.checkOn && has(r, t.checker) && t.checkOn <= d.day) return 1;
   if (t.due && t.due < d.day) return 2;
   if (
     t.stage === "待检查" ||
@@ -574,6 +642,9 @@ export function seed(): Store {
     expiry: "2027-12-12",
     schools: [school(0), school(1), school(2)],
     contract: "班课与一对一，含两校申请服务",
+    discipline: "经济学",
+    serviceUntil: "2027-12-12",
+    materialsUntil: "2027-12-12",
     enroll: true,
   });
   const b = person(zhou, "小周", "大学院 · 计算机", services[1]);
@@ -583,6 +654,8 @@ export function seed(): Store {
     lead: "senior",
     hours: 10,
     expiry: "2027-12-12",
+    contract: "示例合同 · 计算机方向一对一及申请",
+    promise: "示例约定 · 按学校分别确认申请结项，剩余一对一按课时有效期继续使用。",
     schools: [school(0)],
   });
   const c = person(lin, "小林", "大学院 · 经济学", services[2]);
@@ -591,6 +664,9 @@ export function seed(): Store {
     head: true,
     lead: "supervisor",
     schools: [school(1)],
+    discipline: "经济学",
+    serviceUntil: "2027-12-12",
+    materialsUntil: "2027-12-12",
     enroll: true,
   });
   const guest = person(an, "小安", "学部 · 商科", services[2]);
@@ -606,6 +682,7 @@ export function seed(): Store {
     schools: [schoolNames[0]],
     note: "请确认能否拿到教授签名的原件。",
     follow: { by: "head", on: start },
+    lastContact: "2026-12-11",
     events: [
       {
         by: "head",
@@ -634,8 +711,9 @@ export function seed(): Store {
       name: "研究计划书 · 第 " + n + " 版",
       day: "2026-12-0" + n * 3,
       by: "student",
-      text: n === 3 ? "请补充研究方法和参考文献。" : "已反馈",
+      text: "请老师核对第 " + n + " 版",
     })),
+    reviews: [{ by: "teacher", version: 3, day: "2026-12-10", text: "请补充研究方法和参考文献。" }],
   });
   for (const [day, hour, subject, teacher] of [
     [16, "19:00", subjects[0], "王老师"],
@@ -680,6 +758,7 @@ export function seed(): Store {
   create(d, an, "交接", "补齐签约交接", "consult", "待补充", due(14), {
     private: true,
     note: "缺合同附件，补齐后重新提交。",
+    events: [{ by: "supervisor", day: start, text: "已退回交接 · 缺合同附件" }],
     checker: "supervisor",
   });
   create(d, li, "班课", "经济学基础班", "teacher", "待上课", due(17), {
@@ -691,6 +770,8 @@ export function seed(): Store {
       subject: "经济学基础班",
       teacher: "王老师",
       roster: [li, lin],
+      discipline: "经济学",
+      required: ["课件", "视频"],
     },
   });
   create(d, zhou, "委托", "计算机面试模拟", "resource", "待交付", due(16), {

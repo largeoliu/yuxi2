@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   X,
   ChevronLeft,
@@ -28,6 +28,8 @@ import {
   type Evidence,
   roles,
   actorName,
+  signedBy,
+  myAction,
   has,
   lookup,
   canFollow,
@@ -55,6 +57,7 @@ export const icons: Record<Job["kind"], LucideIcon> = {
   交接: UserRoundPlus,
   分配: Users,
   答疑: MessagesSquare,
+  联系: MessagesSquare,
   委托: PackageCheck,
   截止变更: AlertCircle,
   班课: BookOpen,
@@ -62,13 +65,20 @@ export const icons: Record<Job["kind"], LucideIcon> = {
   收件: FolderOpen,
   结项: ClipboardCheck,
 };
-export function jobTitle(t: Job) {
+export function jobTitle(t: Job, r?: Role) {
+  if (t.kind === "答疑") return t.stage === "待补充" && r === "student" ? "补充答疑信息" : "专业答疑";
+  if (t.kind === "推荐信" && t.stage !== "待回复" && t.stage !== "已约定") return "推荐信";
+  if (t.stage === "草稿") return "签约草稿";
+  if (t.kind === "推荐信" && t.stage === "已约定")
+    return r === "student" ? "已约 " + dateText(t.promise!) + "，拿到后上传推荐信" : "推荐信 · 已约定";
+  if (r === "student" && t.kind === "计划书") return "研究计划书 · 第 " + t.versions.length + " 版";
+  if (r === "student" && t.kind === "成绩") return "托福成绩单";
   if (t.course)
     return t.stage === "待确认时间" ? "确认一对一上课时间" : t.course.subject;
   if (t.kind === "交接" && t.stage !== "待补充") return "签约交接";
   if (
     t.kind === "计划书" &&
-    ["待教务核对", "待确认最终稿", "已完成"].includes(t.stage)
+    ["待教务核对", "待专业反馈", "待确认最终稿", "已完成"].includes(t.stage)
   )
     return "研究计划书 · 第 " + t.versions.length + " 版";
   if (t.kind === "成绩" && t.stage === "待检查") return "核对托福成绩单";
@@ -84,9 +94,12 @@ export function verb(t: Job, r: Role) {
     待教务核对: "核对最终稿",
     待专业反馈: "提交意见",
     待核对课时: "核对课时",
-    待上课: "填写课后反馈",
+    待上课: "查看安排",
+    待补资料: "补传资料",
+    已约定: "上传或调整进展",
+    草稿: "继续编辑",
     申请改期: "重新安排",
-    待补充: "补齐交接",
+    待补充: t.kind === "答疑" ? "补充信息" : "补齐交接",
     待接收: "接收交接",
     待审批: "查看申请",
     待验收: "验收反馈",
@@ -103,6 +116,7 @@ export function verb(t: Job, r: Role) {
       计划书: "上传新版本",
       报考意向: "查看推荐",
       答疑: "去回复",
+      联系: "回复邀约",
       截止变更: "查看影响",
       委托: "回传反馈",
       任务: r === "student" ? "提交回复" : "开始处理",
@@ -117,18 +131,40 @@ export function verb(t: Job, r: Role) {
   );
 }
 export function taskLabel(d: Store, t: Job, r: Role) {
-  const title = jobTitle(t);
+  const title = jobTitle(t, r);
   if (r === "student" || t.kind === "截止变更" || t.kind === "班课")
     return title;
+  if (t.kind === "联系" && t.source) {
+    const task = d.jobs.find((j) => j.id === t.source);
+    if (task) return studentName(d, t) + " · " + task.title + " · 邀约";
+  }
   if (t.kind === "推荐信" && waiting(t, r))
     return "跟进" + studentName(d, t) + "的推荐信";
   return studentName(d, t) + " · " + title;
 }
+export function waitingFor(d: Store, t: Job) {
+  const action: Partial<Record<Job["stage"], string>> = {
+    待专业反馈: "反馈", 待检查: "核验", 待教务核对: "核对", 待验收: "验收",
+    待确认最终稿: "确认", 待回复: "回复", 待确认时间: "确认", 待接收: "接收",
+    待审批: "审批", 待提交: "提交", 待补充: "补充", 已约定: "上传", 等待帮助: "协助",
+  };
+  return "等" + actorName(d, t.actor, t.sid) + (action[t.stage] || "处理");
+}
 export function description(_d: Store, t: Job, r: Role) {
   if (t.suspended) return t.suspended;
+  if (!done(t) && t.stage === "等学生回复") return "已发出邀约，等学生回复后继续办理";
+  if (r === "student" && t.stage === "已约定") return "已告知老师，可随时调整进展或求助。";
+  if (r === "student" && !has(r, t.actor) && !done(t) && !t.course)
+    return t.stage === "等待帮助" ? "已向老师求助，暂时无需操作" : "已提交，暂时无需操作";
+  if (t.kind === "计划书" && t.stage === "待专业反馈") return t.answer || t.versions.at(-1)?.text || "请核对本次提交。";
+  if (t.kind === "答疑" && t.stage === "待补充" && t.answer) return t.answer;
+  if (t.kind === "交接" && t.stage === "待补充" && t.note)
+    return (t.events.some((e) => e.text.includes("退回")) ? roles[t.checker][1] + "退回 · " : "") + t.note;
+  if (t.kind === "答疑" && t.note)
+    return t.note.length > 76 ? t.note.slice(0, 76) + "…" : t.note;
   if (t.course)
     return (
-      slotText(t.course.slot) + " · " + t.course.teacher + " · " + t.course.room
+      slotText(t.course.slot) + "（日本时间） · " + t.course.teacher + " · " + t.course.room
     );
   if (waiting(t, r))
     return (
@@ -215,6 +251,16 @@ export function Row({
 export function TaskRow({ t, click }: { t: Job; click?: () => void }) {
   const { d, r, open } = useDesk();
   const isLate = !done(t) && !!t.due && d.day > t.due;
+  const handoff = t.stage !== "等学生回复" && !has(r, t.actor) && !done(t) && !t.suspended && !t.course;
+  const owner = r !== "dual" || done(t) ? ""
+    : myAction(d, t, r)
+      ? "以" + roles[has(r, t.actor) ? t.actor : t.follow?.by || t.checker][0] + "身份办理 · "
+      : actorName(d, t.actor, t.sid) + "经办 · " + roles[t.checker][1] + "检查 · ";
+  const tracking = t.follow && has(r, "supervisor", "head", "senior", "admin")
+    ? "上次联系 " + (t.lastContact ? dateText(t.lastContact) : "待核实") +
+      " · " + (t.promise ? "承诺 " + dateText(t.promise) : "未约定") +
+      " · 下次跟进 " + dateText(t.follow.on)
+    : "";
   const tag = t.suspended
     ? "已暂停"
     : done(t)
@@ -223,6 +269,8 @@ export function TaskRow({ t, click }: { t: Job; click?: () => void }) {
         ? t.follow!.on <= d.day
           ? "需跟进"
           : "等回复"
+        : handoff
+          ? waitingFor(d, t)
         : isLate
           ? "已逾期"
           : !has(r, t.actor)
@@ -234,13 +282,8 @@ export function TaskRow({ t, click }: { t: Job; click?: () => void }) {
   return (
     <Row
       title={taskLabel(d, t, r)}
-      sub={
-        (r === "dual"
-          ? "以" +
-            roles[has("dual", t.actor) ? t.actor : t.checker][0] +
-            "身份 · "
-          : "") + description(d, t, r)
-      }
+      sub={owner + (tracking || description(d, t, r)) +
+        (t.checkOn && !done(t) && r !== "student" ? " · " + dateText(t.checkOn) + "检查" : "")}
       tag={tag}
       alert={isLate || tag === "需跟进" || t.stage === "等待帮助"}
       icon={icons[t.kind]}
@@ -299,6 +342,15 @@ export function Seal({ i }: { i: number }) {
     </span>
   );
 }
+type Leave = (finish: () => void) => void;
+const LeaveContext = createContext<{ current?: Leave }>({});
+export function useBeforeClose(leave?: Leave) {
+  const ref = useContext(LeaveContext);
+  useEffect(() => {
+    ref.current = leave;
+    return () => { ref.current = undefined; };
+  }, [ref, leave]);
+}
 export function Dialog({
   title,
   children,
@@ -312,6 +364,11 @@ export function Dialog({
 }) {
   const { close } = useDesk();
   const ref = useRef<HTMLDialogElement>(null);
+  const guard = useRef<Leave | undefined>(undefined);
+  function leave(finish: () => void) {
+    if (guard.current) guard.current(finish);
+    else finish();
+  }
   useEffect(() => {
     const box = ref.current!;
     box.showModal();
@@ -328,25 +385,25 @@ export function Dialog({
       ref={ref}
       onCancel={(e) => {
         e.preventDefault();
-        (onBack || close)();
+        leave(onBack || close);
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close();
+        if (e.target === ref.current) leave(close);
       }}
     >
       <section>
         <div className="heading dialog-head">
           {onBack && (
-            <button type="button" onClick={onBack} aria-label="返回">
+            <button type="button" onClick={() => leave(onBack)} aria-label="返回">
               <ChevronLeft />
             </button>
           )}
           <h2 id="modal-title">{title}</h2>
-          <button type="button" aria-label="关闭" onClick={close}>
+          <button type="button" aria-label="关闭" onClick={() => leave(close)}>
             <X />
           </button>
         </div>
-        {children}
+        <LeaveContext.Provider value={guard}>{children}</LeaveContext.Provider>
       </section>
     </dialog>
   );
@@ -462,10 +519,11 @@ export function FileField({
         {value ? value.name + " · 更换文件" : "点击上传文件或照片"}
         <input
           type="file"
-          hidden
+          aria-label={(value ? "更换" : "上传") + sample + "文件或照片"}
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) set({ name: f.name, day: d.day, by: me, file: f });
+            e.target.value = "";
           }}
         />
       </label>
@@ -482,9 +540,11 @@ export function FileField({
 export function EvidenceRow({
   item,
   index,
+  task,
 }: {
   item: Evidence;
   index?: number;
+  task?: Job;
 }) {
   const [url, set] = useState("");
   useEffect(() => {
@@ -504,8 +564,27 @@ export function EvidenceRow({
         {item.name}
       </strong>
       <small>
-        {dateText(item.day)} · {roles[item.by][0]} {item.text}
+        {dateText(item.day)} · {item.by === "student" ? "学生" : roles[item.by][1]} {item.text}
       </small>
+      {!item.file && task?.kind === "计划书" && index ? (
+        <details className="history">
+          <summary>阅读示例稿 · 第 {index} 版</summary>
+          <small>模拟正文 · 学生撰写，老师指导修改</small>
+          <h3>通勤时间如何影响大学生的兼职选择？</h3>
+          <p>同一座城市的学生，住得离学校越远，每周能用来兼职的时间会越少吗？我想了解通勤成本与劳动供给的关系，尤其关注低收入家庭的学生。</p>
+          {index >= 2 && <p>研究对象为东京三所高校的本科生。问卷分别记录单程通勤分钟数、每周有偿工作时长和家庭生活费补贴。</p>}
+          {index >= 3 && <p>我会按年级、课时和居住方式分组，对比各组的兼职比例，并检查兼职地点是否靠近通勤路线。</p>}
+          {index >= 4 && <p>拟用回归模型控制课程负担与生活费差异，另对搬家前后两次答卷做配对比较。居住地可能受兼职选择影响，结果仅解释为相关关系。参考框架采用时间配置理论。</p>}
+          <small>本次核对 · {index === 1 ? "研究问题" : index === 2 ? "调查样本" : index === 3 ? "分组依据，待补方法与文献" : "研究方法、因果表述与参考文献"}</small>
+        </details>
+      ) : !item.file && item.name !== "文字反馈" && <small>仅供演示，无正文</small>}
+      {task?.reviews?.filter((v) => v.version === index || v.revision === index).map((v, i) => (
+        <p className="info" key={i}>
+          {roles[v.by][1]} · {dateText(v.day)} · 对第 {v.version} 版的意见
+          {v.revision && "（附第 " + v.revision + " 版修订稿）"}
+          <br />{v.text}
+        </p>
+      ))}
       {url && (
         <a download={item.name} href={url}>
           查看文件
@@ -551,7 +630,8 @@ export function Timeline({ t }: { t: Job }) {
       {events.map((e, i) => (
         <div className="entry" key={i}>
           <small>
-            {dateText(e.day)} · {actorName(d, e.by, t.sid)}
+            {dateText(e.day)} · {signedBy(d, e, t.sid)}
+            {r !== "student" && e.owner && e.operator === "dual" && " · 原经办 " + actorName(d, e.owner, t.sid)}
           </small>
           {e.text}
         </div>

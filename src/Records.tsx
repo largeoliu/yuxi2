@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { materialsOpen } from "./workflow";
 import {
   BookOpen,
   Check,
@@ -167,7 +168,7 @@ export function StudentArea() {
                   click={() => open("任务", draft.id)}
                 />
                 {draft.versions
-                  .map((v, i) => <EvidenceRow key={i} index={i + 1} item={v} />)
+                  .map((v, i) => <EvidenceRow key={i} index={i + 1} item={v} task={draft} />)
                   .reverse()}
               </section>
             )}
@@ -176,9 +177,9 @@ export function StudentArea() {
               .map((t) => (
                 <section className="panel" key={t.id}>
                   <Heading title={t.title + " · 课件"} />
-                  {t.versions.map((v, i) => (
+                  {materialsOpen(d, p) ? t.versions.map((v, i) => (
                     <EvidenceRow key={i} item={v} />
-                  ))}
+                  )) : <small>资料开放期未确认或已结束，请联系教务核对。</small>}
                 </section>
               ))}
           </>
@@ -380,6 +381,9 @@ export function FileCard({ p }: { p: Person }) {
             <summary>已处理的事项</summary>
             <Tasks list={list.filter(done)} />
           </details>
+          {has(r, "admin", "supervisor") && (
+            <Row title="分配负责人和班主任" click={() => open("找人", p.id)} />
+          )}
           {r !== "admin" && (
             <Row
               icon={Plus}
@@ -452,6 +456,7 @@ export function SchoolCard({ p, a }: { p: Person; a: School }) {
   const canWrite = current(a) && allowed;
   const [due, D] = useState("");
   const [receipt, F] = useState<Evidence>();
+  const [saved, setSaved] = useState("");
   const needDate = ["原件缺件", "补件"].includes(step);
   const receiptTask = list.find(
     (t) => t.evidenceFor === "网上提交" && !done(t),
@@ -536,11 +541,15 @@ export function SchoolCard({ p, a }: { p: Person; a: School }) {
         <>
           <details className="history">
             <summary>登记申请、转寄与考试进度</summary>
+            {saved && <p role="status" className="success">已保存{saved}，可继续办理。</p>}
             <Pick label="本次办理" options={steps} value={step} set={S} />
             {needSubmit && <p className="warning">请先登记网上提交回执。</p>}
             {blocking && <p className="warning">{blocking}</p>}
             {needDate && (
-              <DateField label="补齐期限" value={due} set={D} min={d.day} />
+              <>
+                <DateField label="补齐期限" value={due} set={D} min={d.day} />
+                <small>保存后交给 {p.name}（{p.id}）补齐，由{me === "senior" ? "林老师" : "李老师"}核对。</small>
+              </>
             )}
             <TextField
               label="依据、时间或凭证编号"
@@ -588,6 +597,12 @@ export function SchoolCard({ p, a }: { p: Person; a: School }) {
                     route(s, j, me, "student", "待提交", "请按要求补交资料");
                     return { role: "student", sid: p.id, job: j.id };
                   }
+                }, () => {
+                  setSaved(step);
+                  T("");
+                  F(undefined);
+                  D("");
+                  S(steps.slice(steps.indexOf(step) + 1).find((v) => !a.steps[v]) || steps[0]);
                 })
               }
             >
@@ -713,7 +728,7 @@ export function Question() {
               s,
               sid,
               "答疑",
-              text.slice(0, 26),
+              "专业答疑",
               "assistant",
               "待回复",
               addDays(d.day, 1),

@@ -58,7 +58,7 @@
 }
 input::placeholder,
 textarea::placeholder {
-  color: #777c87;
+  color: #646b79;
 }
 .results {
   position: absolute;
@@ -176,6 +176,80 @@ dialog label:not(.drop) {
 }
 label.drop {
   margin-top: 14px;
+  position: relative;
+}
+.drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.drop:focus-within {
+  outline: 3px solid #a42b20;
+  outline-offset: 3px;
+}
+dialog {
+  scroll-padding-block: 90px 142px;
+  overflow-wrap: anywhere;
+}
+dialog section {
+  min-width: 0;
+}
+dialog .submit-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: 16px;
+  padding: 10px 0 14px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 16px -15px #43332c44;
+}
+.submit-bar .actions {
+  gap: 10px;
+}
+.submit-bar .actions button {
+  padding-inline: 6px;
+  margin-top: 8px;
+}
+.submit-bar > small {
+  margin: 0;
+}
+.submit-bar .jump {
+  font-size: inherit;
+  display: inline;
+  color: #a42b20;
+  padding: 2px 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 0 12px;
+}
+.field-grid input, .field-grid > * {
+  min-width: 0;
+}
+dialog .history > .entry, dialog .summary .history {
+  margin-top: 8px;
+}
+dialog .summary p, dialog .summary small {
+  color: #505765;
+}
+dialog input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+dialog .history > p {
+  white-space: pre-wrap;
+}
+@media (max-height: 520px) {
+  dialog .submit-bar {
+    position: static;
+  }
 }
 dialog input,
 select,
@@ -200,7 +274,7 @@ summary:focus-visible {
 dialog small,
 .panel small,
 small {
-  color: #6b7180;
+  color: #5c6270;
 }
 dialog small {
   line-height: 1.65;
@@ -360,7 +434,7 @@ dialog .heading:not(.dialog-head) {
   margin-top: 0;
 }
 .panel .empty {
-  color: #747987;
+  color: #616774;
   font-size: 14px;
   padding: 8px 0;
 }
@@ -515,6 +589,38 @@ dialog .heading:not(.dialog-head) {
   }
   .row .deadline {
     font-size: 12px;
+    max-width: 34%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .row:not(.school):has(.deadline) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 4px;
+    padding-block: 14px;
+  }
+  .row:has(.deadline) .tile {
+    grid-row: 1 / 3;
+  }
+  .row:has(.deadline) > svg:last-child {
+    grid-row: 1 / 3;
+    grid-column: 3;
+  }
+  .row:not(.school):has(.deadline) .grow, .row:not(.school) .deadline {
+    grid-column: 2;
+    max-width: none;
+    text-align: left;
+  }
+  .row:not(.school):has(.deadline) .grow {
+    align-self: end;
+  }
+  .row:not(.school) .deadline {
+    align-self: start;
+    color: #535966;
+    font-weight: 550;
+  }
+  .row:not(.school) .deadline.urgent {
+    color: #b42a20;
   }
   dialog section {
     padding: 0 17px 20px;
