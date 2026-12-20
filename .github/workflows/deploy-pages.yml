@@ -1,0 +1,43 @@
+# Cloudflare Pages Direct Upload（不占用每月 500 次 Git 集成构建配额）
+# 推 main 自动构建并发布到 Pages 项目 yuxi-v2，线上入口 https://yuxi.club6.dpdns.org/v2（由 yuxi 仓库的 yuxi-gateway 转发）
+# 前置：在 Cloudflare Pages 手动创建空项目 yuxi-v2（Direct Upload），并在 GitHub 仓库配置：
+#   Secrets: CLOUDFLARE_API_TOKEN（权限 Account:Cloudflare Pages:Edit）、CLOUDFLARE_ACCOUNT_ID
+name: Deploy Pages (Direct Upload)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-direct-upload
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy → Cloudflare Pages (yuxi-v2)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --branch=main

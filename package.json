@@ -8,6 +8,7 @@
     "test": "node --experimental-strip-types --test tests/workflows.test.mjs",
     "typecheck": "tsc --noEmit",
     "build": "vite build",
+    "deploy": "wrangler pages deploy dist --branch=main",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.7",
-    "vite-plugin-singlefile": "2.3.0"
+    "vite-plugin-singlefile": "2.3.0",
+    "wrangler": "^4.169.0"
   }
 }
