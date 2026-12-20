@@ -32,6 +32,7 @@ export type Page =
   | "会议督办";
 export type KindView =
   | "角色"
+  | "问 AI"
   | "日程"
   | "个人中心"
   | "重置演示"

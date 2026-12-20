@@ -36,6 +36,7 @@
   gap: 8px;
 }
 .finder:focus-within,
+.ai-compose:focus-within,
 .search:focus-within {
   border-color: #e96c60;
   background: white;
@@ -55,6 +56,17 @@
   height: 42px;
   font-size: 14px;
   min-width: 0;
+}
+.ask-mode {
+  flex: none;
+  gap: 5px;
+  padding: 4px 7px;
+  margin-left: -5px;
+  color: var(--red);
+  background: #fff0ec;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
 }
 input::placeholder,
 textarea::placeholder {
@@ -95,14 +107,100 @@ textarea::placeholder {
   flex: none;
 }
 .results button:hover,
-.results button.highlight {
+.results button[aria-selected="true"] {
   background: #f7f8fb;
+}
+.results .ask-option > span:first-child {
+  padding: 7px;
+  color: var(--red);
+}
+.ask-option small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.results .ask-option + small {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
 }
 .results strong {
   font-size: 15px;
 }
 .results small {
   font-size: 13px;
+}
+.ai-chat > small {
+  font-size: 13px;
+  margin: -12px 0 16px;
+}
+.ai-log {
+  position: relative;
+  max-height: min(48dvh, 470px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ai-log p {
+  color: inherit;
+  line-height: 1.7;
+  margin: 0;
+}
+.ai-log .ai-question {
+  width: fit-content;
+  max-width: 88%;
+  margin-left: auto;
+  padding: 9px 14px;
+  border-radius: 14px 14px 3px 14px;
+  background: #ffede8;
+  white-space: pre-wrap;
+}
+.ai-reply {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+}
+.ai-reply > svg {
+  color: var(--red);
+  margin-top: 3px;
+}
+.ai-reply .row {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 8px;
+}
+.ai-reply .row:hover {
+  background: #fafafa;
+}
+.ai-reply strong {
+  font-size: 15px;
+}
+.ai-compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  border: 1px solid #dfe1e8;
+}
+.ai-compose textarea {
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+}
+.ai-compose button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: white;
+  background: var(--red);
+}
+.ai-compose button:enabled:hover {
+  background: #a82920;
 }
 .relay,
 .next-role {

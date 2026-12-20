@@ -16,6 +16,7 @@ import { Assign, Config, ImportPeople, Library } from "./Administration";
 import { answerInvite, canInvite, followLimits, invite } from "./workflow";
 import { Booking, Ledger } from "./Courses";
 import { DayAgenda } from "./Calendar";
+import { AIChat } from "./AIChat";
 import { TaskList } from "./Dashboard";
 import { Question, FileCard, SchoolCard } from "./Records";
 import { Follow, Transfer, NewTask, TaskDetail } from "./Tasks";
@@ -404,9 +405,11 @@ function HistoryLog() {
 export function Dialogs({ depth }: { depth: number }) {
   const { d, r, people, jobs, view, back, reset, open, name } = useDesk();
   const { id, kind, arg } = view;
+  const [followUps, setFollowUps] = useState<string[]>([]);
   const job = jobs.find((t) => t.id === id);
   const p = lookup(d, id);
   const names: Partial<Record<KindView, string>> = {
+    "问 AI": "问 AI",
     日程: id ? id + " · 当日安排" : "日期待定",
     角色: "切换演示身份",
     任务: job ? jobTitle(job, r) : "事项详情",
@@ -438,6 +441,8 @@ export function Dialogs({ depth }: { depth: number }) {
   };
   function render() {
     switch (kind) {
+      case "问 AI":
+        return <AIChat questions={[arg, ...followUps]} ask={(q) => setFollowUps((a) => [...a, q])} />;
       case "日程":
         return <DayAgenda day={id} category={arg} />;
       case "角色":
@@ -553,9 +558,11 @@ export function Dialogs({ depth }: { depth: number }) {
   }
   return (
     <Dialog
+      key={kind + id + depth}
       title={names[kind] || kind}
       onBack={depth > 1 ? back : undefined}
       wide={[
+        "问 AI",
         "角色",
         "学生",
         "全部任务",

@@ -269,12 +269,7 @@ export default function App() {
         )}
         <Dashboard key={r + sid + page} />
       </main>
-      {current && (
-        <Dialogs
-          key={r + current.kind + current.id + stack.length}
-          depth={stack.length}
-        />
-      )}
+      {current && <Dialogs key={r} depth={stack.length} />}
       {note && !next && (
         <div className="toast" role="status">
           {note}

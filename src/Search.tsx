@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Search, X, ArrowUpRight } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Search, X, ArrowUpRight, CornerDownLeft, Sparkles } from "lucide-react";
 import {
   addDays,
   applies,
@@ -14,8 +14,9 @@ import {
   type Job,
 } from "./model";
 import { jobTitle, useDesk, type KindView } from "./ui";
+import { exampleQuestions } from "./ask";
 
-type Result = {
+export type Result = {
   type: string;
   title: string;
   note: string;
@@ -23,7 +24,7 @@ type Result = {
   id?: string;
   arg?: string;
 };
-function useResults(input: string) {
+export function useResults(input: string) {
   const { r, d, people, jobs, queue } = useDesk();
   const q = input.trim().replace(/\s+/g, "").toLowerCase();
   const hasWord = (s: string) =>
@@ -272,14 +273,33 @@ function useResults(input: string) {
 export function SmartSearch() {
   const [value, V] = useState(""),
     [visible, B] = useState(false),
-    [index, I] = useState(0);
+    [asking, setAsking] = useState(false),
+    [selection, I] = useState<number>();
   const ref = useRef<HTMLDivElement>(null);
-  const { open, r } = useDesk();
-  const items = useResults(value);
+  const input = useRef<HTMLInputElement>(null);
+  const desk = useDesk();
+  const { open, r } = desk;
+  const query = value.trim();
+  const hits = useResults(value);
+  const ask: Result = {
+    kind: "问 AI", type: "问 AI", title: "问 AI",
+    note: query || "用自己的话提问，可以继续追问", arg: query,
+  };
+  const examples = asking && !query;
+  const items: Result[] = examples
+    ? exampleQuestions(desk).map((q) => ({ ...ask, title: q, note: "", arg: q }))
+    : asking ? [ask] : [ask, ...hits];
+  const index = selection ?? (examples ? -1 : !asking && query && hits.length ? 1 : 0);
   const hide = () => {
     B(false);
-    I(0);
+    I(undefined);
   };
+  function focus(askMode: boolean) {
+    setAsking(askMode);
+    I(undefined);
+    B(true);
+    input.current?.focus();
+  }
   useEffect(() => {
     const outside = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) hide();
@@ -290,11 +310,17 @@ export function SmartSearch() {
   useEffect(() => {
     if (visible)
       ref.current
-        ?.querySelector(".highlight")
+        ?.querySelector('[aria-selected="true"]')
         ?.scrollIntoView({ block: "nearest" });
   }, [index, visible]);
   function select(i: Result) {
+    if (i.kind === "问 AI" && !i.arg) {
+      V("");
+      focus(true);
+      return;
+    }
     if (i.type !== "选学生") V("");
+    setAsking(false);
     hide();
     open(i.kind, i.id, i.arg);
   }
@@ -307,32 +333,39 @@ export function SmartSearch() {
       }}
     >
       <div className="finder">
-        <Search size={18} />
+        {asking ? (
+          <button className="ask-mode" aria-label="返回普通搜索" onClick={() => focus(false)}>
+            <Sparkles size={15} />问 AI<X size={14} />
+          </button>
+        ) : <Search size={18} />}
         <input
+          ref={input}
           value={value}
           role="combobox"
           aria-controls="results"
           aria-expanded={visible}
-          aria-label="找学生、任务、课次，或说你想办什么"
+          aria-label={asking ? "向 AI 提问" : "找学生、任务、课次，或说你想办什么"}
           autoComplete="off"
           aria-activedescendant={
             visible && items[index] ? "hit" + index : undefined
           }
           placeholder={
+            asking ? "输入问题，回车提问" :
             has(r, "head", "senior", "supervisor")
-              ? "搜学生、任务、课次，或说需求"
-              : "搜索我的工作或事项编号"
+              ? "搜学生、任务、课次，或问 AI"
+              : "搜工作、事项编号，或问 AI"
           }
           onFocus={() => B(true)}
           onClick={() => B(true)}
           onChange={(e) => {
             V(e.target.value);
-            I(0);
+            I(undefined);
             B(true);
           }}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return;
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (e.key === "Escape") {
+              if (asking) return focus(false);
               hide();
               e.currentTarget.blur();
             }
@@ -344,8 +377,8 @@ export function SmartSearch() {
               e.preventDefault();
               B(true);
               I(
-                (index + (e.key === "ArrowUp" ? -1 : 1) + items.length) %
-                  items.length,
+                e.key === "ArrowUp" ? (index <= 0 ? items.length - 1 : index - 1)
+                  : (index + 1) % items.length,
               );
             }
           }}
@@ -355,8 +388,7 @@ export function SmartSearch() {
             aria-label="清空"
             onClick={() => {
               V("");
-              I(0);
-              ref.current?.querySelector("input")?.focus();
+              focus(asking);
             }}
           >
             <X size={16} />
@@ -365,41 +397,44 @@ export function SmartSearch() {
       </div>
       {visible && (
         <div className="results" role="listbox" id="results">
-          <small>
-            {!value
-              ? has(r, "head", "senior", "supervisor")
-                ? "试试「催小李的推荐信」或「小李还有多少课时」"
-                : "常用操作与最近事项"
-              : items[0]?.type === "选学生" ? "找到多名学生，请一次选择一人办理。"
-              : items.length > 1 && /催|提醒/.test(value)
-                ? "要提醒哪一项？"
-                : items.length + " 个相关结果"}
-          </small>
+          {examples && <small>试着这样问</small>}
           {items.map((i, k) => (
-            <button
-              id={"hit" + k}
-              role="option"
-              aria-selected={index === k}
-              className={k === index ? "highlight" : ""}
-              key={k}
-              onClick={() => select(i)}
-            >
-              <span>{i.type}</span>
-              <span className="grow">
-                <strong>{i.title}</strong>
-                <small>{i.note}</small>
-              </span>
-              <ArrowUpRight size={16} />
-            </button>
+            <Fragment key={k}>
+              {!asking && k === 1 && (
+                <small>
+                  {!query
+                    ? has(r, "head", "senior", "supervisor")
+                      ? "试试「催小李的推荐信」或「小李还有多少课时」"
+                      : "常用操作与最近事项"
+                    : i.type === "选学生" ? "找到多名学生，请一次选择一人办理。"
+                    : hits.length > 1 && /催|提醒/.test(value)
+                      ? "要提醒哪一项？"
+                      : hits.length + " 个相关结果"}
+                </small>
+              )}
+              <button
+                id={"hit" + k}
+                role="option"
+                aria-selected={index === k}
+                className={i.kind === "问 AI" ? "ask-option" : ""}
+                onClick={() => select(i)}
+              >
+                <span>{i.kind === "问 AI" ? <Sparkles size={16} /> : i.type}</span>
+                <span className="grow">
+                  <strong>{i.title}</strong>
+                  {i.note && <small>{i.note}</small>}
+                </span>
+                {k === index ? <CornerDownLeft size={16} /> : <ArrowUpRight size={16} />}
+              </button>
+            </Fragment>
           ))}
-          {!items.length && (
+          {!asking && !hits.length && (
             <>
               <p>没有找到可办理的事项。试试姓名、任务或课次编号。</p>
               <button
                 onClick={() => {
                   V("");
-                  I(0);
-                  ref.current?.querySelector("input")?.focus();
+                  focus(false);
                 }}
               >
                 查看常用操作

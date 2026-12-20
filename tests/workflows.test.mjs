@@ -30,6 +30,7 @@ import {
   answerInvite, bookingConflicts, classIssue, classReady, firstContact, followLimits,
   invite, materialFile, materialsOpen, parseStudents, restore, review,
 } from "../src/workflow.ts";
+import { answer, contextualQuery, exampleQuestions } from "../src/ask.ts";
 
 const sid = "S-0001";
 test("改期未确认前保留原占用，确认后释放原时段且余额不变", () => {
@@ -57,6 +58,48 @@ function initial() {
   const inboxIds = (r) => inbox(s, r, sid).map((t) => t.id);
   return { s, job, inboxIds, student: lookup(s, sid) };
 }
+function deskFor(d, r) {
+  return {
+    d, r, queue: inbox(d, r, sid),
+    people: d.people.filter((p) => canPerson(r, p)),
+    jobs: d.jobs.filter((t) => canSee(t, r, sid, d)),
+  };
+}
+test("问 AI · 课时按当前记录回答，追问能换人，越权姓名不沿用上一个人", () => {
+  const { s, student } = initial();
+  const head = deskFor(s, "head");
+  const query = "小李还有多少课时？";
+  student.hours += 2;
+  const reply = answer(head, query, []);
+  assert(reply.text.includes(balance(s, student).free + " 小时可用"));
+  assert.equal(reply.links[0].id, sid);
+  const ask = (text) => answer(head, contextualQuery(head.people, text, query), []);
+  assert.equal(ask("那小林呢？").links[0].id, "S-0003");
+  assert.deepEqual(ask("那小周呢？").links, []);
+  assert.deepEqual(ask("那小周还有多少课时？").links, []);
+  assert.equal(answer(deskFor(s, "dual"), "小周还有多少课时？", []).links[0].id, "S-0002");
+  assert(!exampleQuestions(deskFor(s, "teacher")).some((q) => q.includes("小李")));
+});
+test("问 AI · 按演示日期查逾期，推荐信追问给出任务进度且不触发提醒", () => {
+  const { s, job } = initial();
+  const letter = job("推荐信");
+  assert.deepEqual(answer(deskFor(s, "head"), "哪些已逾期？", []).links, []);
+  s.day = "2026-12-17";
+  const desk = deskFor(s, "head");
+  const before = structuredClone(s);
+  const pending = answer(desk, "哪些已逾期？", []).links;
+  assert(pending.some((a) => a.id === letter.id));
+  assert(pending.every((a) => desk.jobs.some((t) => t.id === a.id)));
+  const q = contextualQuery(desk.people, "那他的推荐信呢？", "小李还有多少课时？");
+  assert(q.includes(sid));
+  const reply = answer(desk, q, [
+    { kind: "学生", id: sid, title: "小李" },
+    { kind: "任务", id: letter.id, title: letter.title },
+  ]);
+  assert(reply.text.includes(letter.stage));
+  assert.equal(reply.links[0].id, letter.id);
+  assert.deepEqual(s, before);
+});
 test("A05 · 提醒转为等待并按时返回，承诺不覆盖内部或官方节点", () => {
   const { s, job, inboxIds, student } = initial(),
     t = job("推荐信");
